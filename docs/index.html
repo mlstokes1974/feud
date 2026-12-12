@@ -60,6 +60,20 @@ input.code{font-family:'Anton',Impact,sans-serif;font-size:40px;letter-spacing:.
 .net{position:fixed;left:0;right:0;bottom:0;padding:10px calc(env(safe-area-inset-bottom) + 10px);background:#a5161b;font-size:14px;font-weight:700;text-align:center;display:none;z-index:5}
 .net.on{display:block}
 .small{font-size:14px;color:#9fb0d9}
+.av{display:inline-grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:color-mix(in srgb,var(--avc) 75%,white);box-shadow:inset 0 -.12em 0 rgba(0,0,0,.18);font-size:20px;line-height:1;flex:none;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.av.sm{font-size:13px;margin-right:4px;vertical-align:middle}
+header .me .av{font-size:15px;margin-right:6px}
+.room{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mates{width:100%;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px}
+.mate{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-align:left}
+.mate.me span{color:#ffd23f}.mate.off{opacity:.45}
+.avgrid{width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.avt{position:relative;aspect-ratio:1;border-radius:14px;border:3px solid transparent;background:rgba(255,255,255,.08);display:grid;place-items:center;padding:0;font:inherit;color:#fff}
+.avt .av{font-size:19px}
+.avt.mine{border-color:#ffd23f;background:rgba(255,210,63,.18)}
+.avt.taken{opacity:.35;filter:grayscale(.7)}
+.avt small{position:absolute;left:0;right:0;bottom:1px;font-size:8.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.vsline{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:17px}.vsline em{color:#9fb0d9;font-size:14px}
 .err{color:#ffb4b4;font-weight:700}
 </style></head>
 <body>
@@ -123,6 +137,7 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
         render(true);
       } else if (d.t === 'view') { view = d.view; render(); }
       else if (d.t === 'roster') { players = d.players || []; if (d.locked !== undefined) { if (locked !== !!d.locked) lastKey = ''; locked = !!d.locked; } if (d.hostOnline !== undefined) hostOnline = d.hostOnline; const mine = players.find(p => p.pid === pid); if (me && !mine) me = null; else if (mine) me = { ...me, ...mine }; render(); }
+      else if (d.t === 'avTaken') { flash('Someone just took that one. Pick another!'); }
       else if (d.t === 'you') { me = d.you; joining = false; store.set('feud.name', me.name); store.set('feud.code', code); render(true); }
       else if (d.t === 'kicked') { me = null; kicked = true; render(true); }
     };
@@ -140,6 +155,7 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const ch = s => Math.round(((n >> s) & 255) * f); return '#' + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, '0')).join(''); };
   const teamName = t => (view && view.teams && view.teams[t] && view.teams[t].name) || ['Team 1', 'Team 2'][t];
   const teamColor = t => { const c = view && view.teams && view.teams[t] && view.teams[t].color; return /^#[0-9a-f]{6}$/i.test(c || '') ? c : TC[t]; };
+  const avHtml = (i, cls = '') => { const l = view && view.avatars; if (!l || i === undefined || i === null || !l[i]) return ''; return `<span class="av ${cls}" style="--avc:${l[i][1]}">${l[i][0]}</span>`; };
   function paintHeader() {
     const t = me ? me.team : null, root = document.documentElement;
     const c = t === null ? '#1b2f78' : teamColor(t);
@@ -147,11 +163,11 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
     $('#hd').style.background = c;
     $('#hk').textContent = (view && view.title) || 'Family Feud';
     $('#ht').textContent = t === null ? (code ? 'Room ' + code : 'Join the game') : teamName(t);
-    $('#hm').textContent = me ? me.name : '';
+    $('#hm').innerHTML = me ? `${avHtml(me.av, 'sm')}${esc(me.name)}` : '';
   }
   function rosterHtml(t) {
     const list = players.filter(p => p.team === t);
-    return `<div class="roster"><b>${esc(teamName(t))} · ${list.length} player${list.length === 1 ? '' : 's'}</b>${list.map(p => `<span class="${p.pid === pid ? 'me' : ''} ${p.online ? '' : 'off'}">${esc(p.name)}</span>`).join('') || '<span class="off">Nobody yet</span>'}</div>`;
+    return `<div class="roster"><b>${esc(teamName(t))} · ${list.length} player${list.length === 1 ? '' : 's'}</b>${list.map(p => `<span class="${p.pid === pid ? 'me' : ''} ${p.online ? '' : 'off'}">${avHtml(p.av, 'sm')}${esc(p.name)}</span>`).join('') || '<span class="off">Nobody yet</span>'}</div>`;
   }
   const scoreHtml = () => view && view.scores ? `<div class="score"><div style="background:${teamColor(0)}"><small>${esc(teamName(0))}</small><strong>${view.scores[0]}</strong></div><div style="background:${teamColor(1)}"><small>${esc(teamName(1))}</small><strong>${view.scores[1]}</strong></div></div>` : '';
 
@@ -179,7 +195,7 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
       if (slot >= 0 && v.phase === 'fm-play' && v.fm.p === slot) return { k: `fmplay|${v.fm.p}|${v.fm.cur}|${v.fm.done}`, s: 'fmplay', slot };
       return { k: `fm|${v.phase}|${v.fm.p}|${slot}|${(v.fm.names || []).join()}`, s: 'fm', slot };
     }
-    return { k: `watch|${v.phase}|${v.label || ''}|${v.playing}|${v.steal}|${(v.scores || []).join()}|${v.winner}|${players.length}|${players.filter(p => p.online).length}`, s: 'watch' };
+    return { k: `watch|${v.phase}|${v.label || ''}|${v.playing}|${v.steal}|${(v.scores || []).join()}|${v.winner}|${locked}|${(v.avatars || []).map(a => a[0]).join('')}|${players.map(p => p.pid + p.av + p.team + p.name + p.online).join(',')}`, s: 'watch' };
   }
 
   function render(force) {
@@ -251,7 +267,7 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
           const otherReady = fo.ready ? fo.ready[1 - me.team] : true;
           m.innerHTML = `<div class="kick">${esc(v.label || 'Next round')}</div><h1 class="gold">${up ? "You're in!" : 'Face-off next'}</h1>
             <p>${up ? `You're in the face-off for <b>${esc(teamName(me.team))}</b>. Head up front!${otherReady ? '' : ' Waiting for the other team…'}` : 'Get ready to buzz in.'}</p>
-            ${fo.upNames ? `<p class="small">${esc(fo.upNames[0] || '?')} vs ${esc(fo.upNames[1] || '?')}</p>` : ''}`;
+            ${fo.upNames ? `<p class="vsline">${avHtml(fo.upAv && fo.upAv[0])}${esc(fo.upNames[0] || '?')} <em>vs</em> ${avHtml(fo.upAv && fo.upAv[1])}${esc(fo.upNames[1] || '?')}</p>` : ''}`;
         } else {
           m.innerHTML = `<div class="kick">Face-off${fo.upNames ? ` · ${esc(fo.upNames[0] || '?')} vs ${esc(fo.upNames[1] || '?')}` : ''}</div>
             ${first ? (iFirst ? `<h1 class="flash">You're first!</h1><p style="font-size:22px">Say your answer out loud!</p>` : `<h1 style="color:#9fb0d9">${esc(fo.firstName || 'The other player')} buzzed first</h1>`) : ''}
@@ -289,6 +305,7 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
       }
       default: { // watch
         let h;
+        if ((v.phase === 'setup' || !v.phase) && !locked) { teamRoom(m); return; }
         if (v.phase === 'setup' || !v.phase) h = `<h1 class="gold">You're in!</h1><p>Watch the TV. The game starts soon.</p>`;
         else if (v.phase === 'title') h = `<h1 class="gold">Here we go!</h1><p>Watch the TV.</p>`;
         else if (v.phase === 'final') h = v.winner === -1 ? `<h1 class="gold">It's a tie!</h1>` : `<div class="kick">And the winner is</div><h1 class="gold">${esc(teamName(v.winner))}</h1><p>${v.winner === me.team ? 'Your team won! 🎉' : 'Great game!'}</p>`;
@@ -301,6 +318,25 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
       }
     }
   }
+  /* the team room: teammates (live) on top, then the avatar grid; taken avatars are grayed with who has them */
+  function teamRoom(m) {
+    const l = (view && view.avatars) || [], taken = {};
+    players.forEach(p => { if (p.av !== undefined && p.av !== null) taken[p.av] = p; });
+    const mates = players.filter(p => p.team === me.team);
+    m.innerHTML = `<div class="room">
+      <div class="kick">You're on ${esc(teamName(me.team))}</div>
+      <div class="mates">${mates.map(p => `<div class="mate ${p.pid === pid ? 'me' : ''} ${p.online ? '' : 'off'}">${avHtml(p.av)}<span>${esc(p.name)}${p.pid === pid ? ' (you)' : ''}</span></div>`).join('')}</div>
+      <div class="kick" style="margin-top:6px">Tap to pick your avatar</div>
+      <div class="avgrid">${l.map((a, i) => { const who = taken[i], mine = who && who.pid === pid; return `<button class="avt ${mine ? 'mine' : who ? 'taken' : ''}" data-i="${i}" ${who && !mine ? 'disabled' : ''}><span class="av" style="--avc:${a[1]}">${a[0]}</span>${who && !mine ? `<small>${esc(who.name)}</small>` : ''}</button>`; }).join('')}</div>
+      <button class="link" id="leave">Change name or team</button></div>`;
+    m.querySelectorAll('.avt:not([disabled])').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i; if (me.av === i) return;
+      me.av = i; const mine = players.find(p => p.pid === pid); if (mine) mine.av = i;
+      send({ t: 'av', i }); buzzMe(15); lastKey = ''; render();
+    });
+    $('#leave').onclick = () => { if (confirm('Leave this team? You can join again right away.')) { send({ t: 'leave' }); me = null; render(true); } };
+  }
+  function flash(msg) { const p = document.createElement('p'); p.className = 'err'; p.textContent = msg; $('#main').prepend(p); setTimeout(() => p.remove(), 2500); }
   function wireBuzz(k) {
     const bz = $('#bz'); if (!bz) return;
     bz.addEventListener('pointerdown', e => {

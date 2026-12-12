@@ -11,6 +11,7 @@
  */
 
 const CODE_RE = /^[A-Z]{4}$/;
+const AV_COUNT = 24; // avatars per edition; players keep an index, unique across the room
 const IDLE_MS = 24 * 60 * 60 * 1000; // rooms clean themselves up a day after the last activity
 
 export default {
@@ -101,7 +102,7 @@ export class Room {
     const players = (await this.ctx.storage.get('players')) || {};
     const online = new Set(this.sockets('phone').filter(ws => ws !== gone).map(ws => (ws.deserializeAttachment() || {}).pid));
     return Object.entries(players)
-      .map(([pid, p]) => ({ pid, name: p.name, team: p.team, joined: p.joined, seen: p.seen || p.joined, online: online.has(pid) }))
+      .map(([pid, p]) => ({ pid, name: p.name, team: p.team, av: p.av, joined: p.joined, seen: p.seen || p.joined, online: online.has(pid) }))
       .sort((a, b) => a.joined - b.joined);
   }
 
@@ -150,6 +151,11 @@ export class Room {
           await this.ctx.storage.put('players', players);
           await this.pushRoster();
         }
+      } else if (d.t === 'resetAv') {
+        const players = (await this.ctx.storage.get('players')) || {};
+        const idx = [...Array(AV_COUNT).keys()].sort(() => Math.random() - .5);
+        Object.values(players).forEach((p, k) => { p.av = idx[k % AV_COUNT]; });
+        await this.ctx.storage.put('players', players); await this.pushRoster();
       } else if (d.t === 'lock') {
         // once a game starts, players can't switch teams or rename themselves (new players can still join)
         await this.ctx.storage.put('locked', !!d.on);
@@ -171,11 +177,18 @@ export class Room {
         const prev = players[pid];
         const locked = !!(await this.ctx.storage.get('locked'));
         if (prev && locked) { ws.send(JSON.stringify({ t: 'you', you: { pid, name: prev.name, team: prev.team }, locked: true })); return; }
-        players[pid] = { name, team, joined: prev ? prev.joined : Date.now(), seen: Date.now() };
+        players[pid] = { name, team, av: prev && prev.av !== undefined ? prev.av : freeAvatar(players, pid), joined: prev ? prev.joined : Date.now(), seen: Date.now() };
         await this.ctx.storage.put('players', players);
-        ws.send(JSON.stringify({ t: 'you', you: { pid, name, team } }));
+        ws.send(JSON.stringify({ t: 'you', you: { pid, name, team, av: players[pid].av } }));
         await this.pushRoster();
         await this.touch();
+      } else if (d.t === 'av') {
+        if (await this.ctx.storage.get('locked')) return;
+        const players = (await this.ctx.storage.get('players')) || {};
+        const i = Math.floor(+d.i);
+        if (!players[pid] || !(i >= 0 && i < AV_COUNT)) return;
+        if (Object.entries(players).some(([q, p]) => q !== pid && p.av === i)) { ws.send('{"t":"avTaken"}'); await this.pushRoster(); return; }
+        players[pid].av = i; await this.ctx.storage.put('players', players); await this.pushRoster();
       } else if (d.t === 'leave') {
         if (await this.ctx.storage.get('locked')) return;
         const players = (await this.ctx.storage.get('players')) || {};
@@ -208,3 +221,10 @@ export class Room {
 function clean(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 18); }
 function cors() { return { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': '*' }; }
 function json(obj, status = 200) { return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', ...cors() } }); }
+
+function freeAvatar(players, pid) {
+  const used = new Set(Object.entries(players).filter(([q]) => q !== pid).map(([, p]) => p.av));
+  const free = [...Array(AV_COUNT).keys()].filter(i => !used.has(i));
+  const from = free.length ? free : [...Array(AV_COUNT).keys()];
+  return from[Math.floor(Math.random() * from.length)];
+}
