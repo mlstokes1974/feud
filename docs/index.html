@@ -84,7 +84,7 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
   if (!pid) { pid = 'p' + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 6); store.set('feud.pid', pid); }
   let name = store.get('feud.name') || '';
 
-  let ws = null, connected = false, me = null, view = null, players = [], hostOnline = false, exists = true, kicked = false, joining = false;
+  let locked = false, ws = null, connected = false, me = null, view = null, players = [], hostOnline = false, exists = true, kicked = false, joining = false;
   let lastKey = '', retry = 0, pingT = null;
 
   // ---------- sound + vibration + screen awake ----------
@@ -117,12 +117,12 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
     ws.onmessage = e => {
       let d; try { d = JSON.parse(e.data); } catch (x) { return; }
       if (d.t === 'hello') {
-        exists = d.exists; hostOnline = d.hostOnline; view = d.view; players = d.players || [];
+        exists = d.exists; hostOnline = d.hostOnline; locked = !!d.locked; view = d.view; players = d.players || [];
         me = d.you && d.you.name ? d.you : null;
-        if (me && wantTeam !== null && me.team !== wantTeam && !qs.get('keep')) { /* scanned the other team's code: switch */ send({ t: 'join', team: wantTeam, name: me.name }); }
+        if (me && !locked && wantTeam !== null && me.team !== wantTeam && !qs.get('keep')) { /* scanned the other team's code: switch */ send({ t: 'join', team: wantTeam, name: me.name }); }
         render(true);
       } else if (d.t === 'view') { view = d.view; render(); }
-      else if (d.t === 'roster') { players = d.players || []; if (d.hostOnline !== undefined) hostOnline = d.hostOnline; const mine = players.find(p => p.pid === pid); if (me && !mine) me = null; else if (mine) me = { ...me, ...mine }; render(); }
+      else if (d.t === 'roster') { players = d.players || []; if (d.locked !== undefined) { if (locked !== !!d.locked) lastKey = ''; locked = !!d.locked; } if (d.hostOnline !== undefined) hostOnline = d.hostOnline; const mine = players.find(p => p.pid === pid); if (me && !mine) me = null; else if (mine) me = { ...me, ...mine }; render(); }
       else if (d.t === 'you') { me = d.you; joining = false; store.set('feud.name', me.name); store.set('feud.code', code); render(true); }
       else if (d.t === 'kicked') { me = null; kicked = true; render(true); }
     };
@@ -296,8 +296,8 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
         else if (v.steal !== null && v.steal !== undefined && v.phase === 'steal') h = `<div class="kick">Steal!</div><h1>${esc(teamName(v.steal))}</h1><p>${v.steal === me.team ? 'Huddle up: agree on one answer to steal the points!' : 'Fingers crossed…'}</p>`;
         else if (v.playing !== null && v.playing !== undefined) h = `<div class="kick">${esc(v.label || '')}</div><h1>${esc(teamName(v.playing))} is playing</h1><p>${v.playing === me.team ? 'Your team is up: answer when the host gets to you.' : 'Listen in: you might get to steal!'}</p>`;
         else h = `<div class="kick">${esc(v.label || '')}</div><h1>Watch the TV</h1>`;
-        m.innerHTML = h + scoreHtml() + rosterHtml(me.team) + `<button class="link" id="leave">Change name or team</button>`;
-        $('#leave').onclick = () => { if (confirm('Leave this team? You can join again right away.')) { send({ t: 'leave' }); me = null; render(true); } };
+        m.innerHTML = h + scoreHtml() + rosterHtml(me.team) + (locked ? '<p class="small">🔒 Teams are locked for this game.</p>' : `<button class="link" id="leave">Change name or team</button>`);
+        if ($('#leave')) $('#leave').onclick = () => { if (confirm('Leave this team? You can join again right away.')) { send({ t: 'leave' }); me = null; render(true); } };
       }
     }
   }

@@ -87,7 +87,8 @@ export class Room {
       if (me) { me.seen = Date.now(); players[pid] = me; await this.ctx.storage.put('players', players); }
       const view = (await this.ctx.storage.get('view')) || null;
       const hostKey = await this.ctx.storage.get('hostKey');
-      server.send(JSON.stringify({ t: 'hello', exists: !!hostKey, hostOnline: this.sockets('host').length > 0, you: me ? { pid, ...me } : { pid }, view, players: await this.roster() }));
+      const locked = !!(await this.ctx.storage.get('locked'));
+      server.send(JSON.stringify({ t: 'hello', locked, exists: !!hostKey, hostOnline: this.sockets('host').length > 0, you: me ? { pid, ...me } : { pid }, view, players: await this.roster() }));
       if (me) await this.pushRoster();
       return new Response(null, { status: 101, webSocket: client });
     }
@@ -100,12 +101,13 @@ export class Room {
     const players = (await this.ctx.storage.get('players')) || {};
     const online = new Set(this.sockets('phone').filter(ws => ws !== gone).map(ws => (ws.deserializeAttachment() || {}).pid));
     return Object.entries(players)
-      .map(([pid, p]) => ({ pid, name: p.name, team: p.team, joined: p.joined, online: online.has(pid) }))
+      .map(([pid, p]) => ({ pid, name: p.name, team: p.team, joined: p.joined, seen: p.seen || p.joined, online: online.has(pid) }))
       .sort((a, b) => a.joined - b.joined);
   }
 
   async pushRoster(gone) {
-    const msg = JSON.stringify({ t: 'roster', players: await this.roster(gone), hostOnline: this.sockets('host').filter(ws => ws !== gone).length > 0 });
+    const locked = !!(await this.ctx.storage.get('locked'));
+    const msg = JSON.stringify({ t: 'roster', players: await this.roster(gone), locked, hostOnline: this.sockets('host').filter(ws => ws !== gone).length > 0 });
     for (const ws of this.ctx.getWebSockets()) { if (ws === gone) continue; try { ws.send(msg); } catch (e) { } }
   }
 
@@ -148,6 +150,10 @@ export class Room {
           await this.ctx.storage.put('players', players);
           await this.pushRoster();
         }
+      } else if (d.t === 'lock') {
+        // once a game starts, players can't switch teams or rename themselves (new players can still join)
+        await this.ctx.storage.put('locked', !!d.on);
+        await this.pushRoster();
       } else if (d.t === 'clear') {
         await this.ctx.storage.put('players', {});
         for (const s of this.sockets('phone')) { try { s.send('{"t":"kicked"}'); } catch (e) { } }
@@ -163,12 +169,15 @@ export class Room {
         if (!name) return;
         const players = (await this.ctx.storage.get('players')) || {};
         const prev = players[pid];
+        const locked = !!(await this.ctx.storage.get('locked'));
+        if (prev && locked) { ws.send(JSON.stringify({ t: 'you', you: { pid, name: prev.name, team: prev.team }, locked: true })); return; }
         players[pid] = { name, team, joined: prev ? prev.joined : Date.now(), seen: Date.now() };
         await this.ctx.storage.put('players', players);
         ws.send(JSON.stringify({ t: 'you', you: { pid, name, team } }));
         await this.pushRoster();
         await this.touch();
       } else if (d.t === 'leave') {
+        if (await this.ctx.storage.get('locked')) return;
         const players = (await this.ctx.storage.get('players')) || {};
         delete players[pid];
         await this.ctx.storage.put('players', players);
@@ -186,6 +195,10 @@ export class Room {
   async webSocketClose(ws, code) {
     try { ws.close(code === 1005 || !code ? 1000 : code); } catch (e) { }
     const a = ws.deserializeAttachment() || {};
+    if (a.role === 'phone' && a.pid) {
+      const players = (await this.ctx.storage.get('players')) || {};
+      if (players[a.pid]) { players[a.pid].seen = Date.now(); await this.ctx.storage.put('players', players); }
+    }
     if (a.role === 'phone' || a.role === 'host') await this.pushRoster(ws);
   }
 
