@@ -170,7 +170,8 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
     const fo = v.fo;
     if (fo && (v.phase === 'round-intro' || v.phase === 'faceoff')) {
       const up = fo.up && fo.up[me.team] === mine;
-      if (up || !fo.up || fo.up[me.team] == null) return { k: `fo|${fo.key}|${fo.open}|${fo.first || ''}|${v.phase}|${up}`, s: 'faceoff', up };
+      if (up && fo.ready && !fo.ready[me.team] && !fo.first && !fo.open) return { k: `foask|${fo.key}`, s: 'foask' };
+      if (up || !fo.up || fo.up[me.team] == null) return { k: `fo|${fo.key}|${fo.open}|${fo.first || ''}|${v.phase}|${up}|${fo.ready ? fo.ready.join() : ''}`, s: 'faceoff', up };
     }
     if (v.phase === 'playpass' && v.pp) return { k: `pp|${v.pp.pid}|${v.pp.team}`, s: 'playpass', mine: v.pp.pid === mine };
     if (v.fm && (v.phase === 'fm-intro' || v.phase === 'fm-play' || v.phase === 'fm-reveal')) {
@@ -232,12 +233,24 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
         if (f && f.pid === pid && !prev.startsWith('test|' + v.test.key + '|' + v.test.open + '|' + pid)) { playBuzz(); buzzMe([80, 40, 160]); }
         wireBuzz(v.test.key); break;
       }
+      case 'foask': {
+        const fo = v.fo;
+        buzzMe([200, 100, 200, 100, 200]);
+        m.innerHTML = `<div class="kick">${esc(v.label || 'Face-off')}</div><h1 class="gold">You've been picked!</h1>
+          <p>Do you want to play the face-off for <b>${esc(teamName(me.team))}</b>?</p>
+          <div class="pp"><button class="btn" id="foy">I'll play</button><button class="btn pass" id="fon">Pass</button></div>
+          <p class="small">If you pass, someone else on your team is asked.</p>`;
+        const pick = a => { unlockAudio(); keepAwake(); send({ t: 'act', a, key: fo.key }); m.querySelector('.pp').innerHTML = `<p style="font-size:22px">${a === 'foyes' ? "You're in! Head up front." : 'Passed. Asking a teammate…'}</p>`; };
+        $('#foy').onclick = () => pick('foyes'); $('#fon').onclick = () => pick('fono');
+        break;
+      }
       case 'fo': {
         const fo = v.fo, up = sc.up, first = fo.first, iFirst = first === pid, open = v.phase === 'faceoff' && fo.open && !first;
         if (up && !prev.startsWith('fo|' + fo.key)) buzzMe([200, 100, 200]);
         if (v.phase === 'round-intro') {
-          m.innerHTML = `<div class="kick">${esc(v.label || 'Next round')}</div><h1 class="gold">${up ? "You're up!" : 'Face-off next'}</h1>
-            <p>${up ? `You're in the face-off for <b>${esc(teamName(me.team))}</b>. Head up front!` : 'Get ready to buzz in.'}</p>
+          const otherReady = fo.ready ? fo.ready[1 - me.team] : true;
+          m.innerHTML = `<div class="kick">${esc(v.label || 'Next round')}</div><h1 class="gold">${up ? "You're in!" : 'Face-off next'}</h1>
+            <p>${up ? `You're in the face-off for <b>${esc(teamName(me.team))}</b>. Head up front!${otherReady ? '' : ' Waiting for the other team…'}` : 'Get ready to buzz in.'}</p>
             ${fo.upNames ? `<p class="small">${esc(fo.upNames[0] || '?')} vs ${esc(fo.upNames[1] || '?')}</p>` : ''}`;
         } else {
           m.innerHTML = `<div class="kick">Face-off${fo.upNames ? ` · ${esc(fo.upNames[0] || '?')} vs ${esc(fo.upNames[1] || '?')}` : ''}</div>
