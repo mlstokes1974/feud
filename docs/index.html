@@ -64,16 +64,21 @@ input.code{font-family:'Anton',Impact,sans-serif;font-size:40px;letter-spacing:.
 .av.sm{font-size:13px;margin-right:4px;vertical-align:middle}
 header .me .av{font-size:15px;margin-right:6px}
 .room{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:10px}
-.mates{width:100%;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px}
-.mate{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-align:left}
-.mate.me span{color:#ffd23f}.mate.off{opacity:.45}
+.mates{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;background:rgba(0,0,0,.25);border-radius:14px;padding:12px 8px}
+.mate{display:flex;flex-direction:column;align-items:center;gap:4px;width:74px}
+.mate .av{font-size:30px;border:3px solid rgba(255,255,255,.85)}
+.mate span{font-weight:700;font-size:12px;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dbe6ff}
+.mate.me .av{border-color:#ffd23f}.mate.me span{color:#ffd23f}
+.mate.off .av{filter:grayscale(1);opacity:.4}.mate.off span{opacity:.45}
 .avgrid{width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
 .avt{position:relative;aspect-ratio:1;border-radius:14px;border:3px solid transparent;background:rgba(255,255,255,.08);display:grid;place-items:center;padding:0;font:inherit;color:#fff}
 .avt .av{font-size:19px}
 .avt.mine{border-color:#ffd23f;background:rgba(255,210,63,.18)}
 .avt.taken{opacity:.35;filter:grayscale(.7)}
 .avt small{position:absolute;left:0;right:0;bottom:1px;font-size:8.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
-.vsline{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:17px}.vsline em{color:#9fb0d9;font-size:14px}
+.vsline{display:flex;align-items:center;justify-content:center;gap:18px}.vsline em{color:#9fb0d9;font-weight:800;font-size:16px}
+.vs-p{display:flex;flex-direction:column;align-items:center;gap:5px;width:96px}.vs-p .av{font-size:40px;border:3px solid rgba(255,255,255,.85)}.vs-p span{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+.vsline.sm .vs-p .av{font-size:24px}.vsline.sm .vs-p span{font-size:11px}
 .err{color:#ffb4b4;font-weight:700}
 </style></head>
 <body>
@@ -267,9 +272,9 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
           const otherReady = fo.ready ? fo.ready[1 - me.team] : true;
           m.innerHTML = `<div class="kick">${esc(v.label || 'Next round')}</div><h1 class="gold">${up ? "You're in!" : 'Face-off next'}</h1>
             <p>${up ? `You're in the face-off for <b>${esc(teamName(me.team))}</b>. Head up front!${otherReady ? '' : ' Waiting for the other team…'}` : 'Get ready to buzz in.'}</p>
-            ${fo.upNames ? `<p class="vsline">${avHtml(fo.upAv && fo.upAv[0])}${esc(fo.upNames[0] || '?')} <em>vs</em> ${avHtml(fo.upAv && fo.upAv[1])}${esc(fo.upNames[1] || '?')}</p>` : ''}`;
+            ${fo.upNames ? vsLine(fo) : ''}`;
         } else {
-          m.innerHTML = `<div class="kick">Face-off${fo.upNames ? ` · ${esc(fo.upNames[0] || '?')} vs ${esc(fo.upNames[1] || '?')}` : ''}</div>
+          m.innerHTML = `<div class="kick">Face-off</div>${fo.upNames && !first ? vsLine(fo, true) : ''}
             ${first ? (iFirst ? `<h1 class="flash">You're first!</h1><p style="font-size:22px">Say your answer out loud!</p>` : `<h1 style="color:#9fb0d9">${esc(fo.firstName || 'The other player')} buzzed first</h1>`) : ''}
             ${first ? '' : `<button class="buzz ${open ? 'live' : ''}" id="bz" ${open ? '' : 'disabled'}>Buzz!</button>
             <p>${open ? 'Buzz in as soon as you know an answer!' : 'Get ready… the buzzer unlocks when the host reads the question.'}</p>`}`;
@@ -336,6 +341,7 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
     });
     $('#leave').onclick = () => { if (confirm('Leave this team? You can join again right away.')) { send({ t: 'leave' }); me = null; render(true); } };
   }
+  const vsLine = (fo, sm) => `<div class="vsline ${sm ? 'sm' : ''}">${[0, 1].map(t => `<div class="vs-p">${avHtml(fo.upAv && fo.upAv[t])}<span>${esc(fo.upNames[t] || '?')}</span></div>`).join('<em>vs</em>')}</div>`;
   function flash(msg) { const p = document.createElement('p'); p.className = 'err'; p.textContent = msg; $('#main').prepend(p); setTimeout(() => p.remove(), 2500); }
   function wireBuzz(k) {
     const bz = $('#bz'); if (!bz) return;
