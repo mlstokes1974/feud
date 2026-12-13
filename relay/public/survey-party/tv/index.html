@@ -733,6 +733,55 @@ body.host-plays .h-ans:not(.open):hover .t,body.host-plays .h-ans:not(.open):hov
 .aw-flag~.sp-scores div{font-size:calc(var(--u)*3.1)}
 .aw-flag~.sp-scores b{font-size:calc(var(--u)*6.4)}
 .aw-flag~.sp-fm{margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*2.6)}
+
+/* ===== older TV browsers: no container units or color-mix (the board is full-screen there, so the window size works) ===== */
+@supports not (width:1cqh){.bd{--u:min(1vh,.5625vw)}}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.bd{--t0d:var(--t0);--t1d:var(--t1);--t0l:var(--t0);--t1l:var(--t1)}}
+
+/* ===== Party Mode: this screen is the TV; the host panel is hidden ===== */
+body.party #host,body.party #toast,body.party #modal{display:none!important}
+#party{position:fixed;inset:0;z-index:50;background:#010622;font-family:'Inter',sans-serif;color:#fff}
+#pBoard{position:absolute;inset:0}
+#pLobby{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 30%,#18379a 0%,#0b1c5c 45%,#030a2a 100%);overflow:hidden}
+.pl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:3vmin 4vmin 2vmin;gap:2vmin}
+.pl-head{text-align:center;line-height:1}
+.pl-fam{font-family:'Pacifico',cursive;font-size:5vmin;color:#ffd23f;text-shadow:0 .4vmin 0 rgba(0,0,0,.4)}
+.pl-logo{font-family:'Anton',Impact,sans-serif;font-size:9vmin;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 .6vmin 0 #061a55,0 0 3vmin rgba(255,210,63,.35)}
+.pl-main{flex:1;min-height:0;width:100%;display:flex;gap:4vmin;align-items:stretch;justify-content:center}
+.pl-join{flex:0 0 auto;width:40vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vmin;background:rgba(6,26,85,.75);border:.5vmin solid #ffd23f;border-radius:3vmin;padding:2.4vmin}
+.pl-qr{width:31vmin;height:31vmin;background:#fff;border-radius:1.6vmin;padding:1vmin}.pl-qr svg{width:100%;height:100%;display:block}
+.pl-step{font-weight:800;font-size:2.4vmin;text-align:center}
+.pl-or{font-size:2vmin;color:#cfe0ff;text-align:center;overflow-wrap:anywhere}.pl-or b{color:#fff}
+.pl-code{font-size:2.2vmin;color:#cfe0ff;text-transform:uppercase;letter-spacing:.08em;text-align:center}.pl-code b{display:block;font-family:'Anton',Impact,sans-serif;font-size:8vmin;letter-spacing:.12em;color:#ffd23f;line-height:1.1}
+.pl-teams{flex:1;max-width:110vmin;display:flex;gap:2.4vmin;min-width:0}
+.pl-team{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:3vmin;padding:2vmin;background:rgba(0,0,0,.28);border:.5vmin solid var(--t0)}.pl-team.t1{border-color:var(--t1)}
+.pl-tname{font-family:'Anton',Impact,sans-serif;font-size:5vmin;text-transform:uppercase;text-align:center;color:var(--t0);text-shadow:0 .3vmin 0 rgba(0,0,0,.5)}.pl-team.t1 .pl-tname{color:var(--t1)}
+.pl-tiles{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:1.6vmin;padding-top:1.6vmin;overflow:hidden}
+.pl-tiles em{color:#9fb0d9;font-size:2.6vmin;font-style:normal;margin-top:4vmin}
+.pl-p{display:flex;flex-direction:column;align-items:center;width:13vmin;--avs:8vmin}.pl-p .av{font-size:var(--avs)}.pl-p small{font-weight:700;font-size:2.1vmin;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-p.off{opacity:.4}
+.pl-status{font-size:3vmin;font-weight:700;text-align:center;max-width:150vmin}.pl-status b{color:#ffd23f}
+.pl-aud{display:inline-block;margin-left:1.5vmin;padding:.3vmin 1.6vmin;border-radius:99px;background:rgba(255,255,255,.12);font-size:2.3vmin}
+.pl-sum{font-size:2.1vmin;color:#9fb0d9;text-align:center}
+#pSound{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);font:800 4vmin 'Inter',sans-serif;color:#061a55;background:#ffd23f;border:none;border-radius:99px;padding:3vmin 6vmin;box-shadow:0 0 0 1.2vmin rgba(255,210,63,.35),0 2vmin 5vmin rgba(0,0,0,.6);cursor:pointer;animation:pSnd 1.6s ease-in-out infinite}
+#pSound:focus{outline:.6vmin solid #fff;outline-offset:.8vmin}
+@keyframes pSnd{50%{box-shadow:0 0 0 2.4vmin rgba(255,210,63,.15),0 2vmin 5vmin rgba(0,0,0,.6)}}
+.p-more{position:absolute;z-index:5;right:2vmin;bottom:1.6vmin;font:600 1.8vmin 'Inter',sans-serif;color:#9fb0d9;background:none;border:none;text-decoration:underline;cursor:pointer;padding:1vmin}
+.p-more:focus{outline:.3vmin solid #fff;color:#fff}
+#pBanner{position:absolute;z-index:4;left:50%;top:2.4vmin;transform:translateX(-50%);width:max-content;max-width:92vw;display:flex;flex-direction:column;align-items:center;gap:.4vmin;padding:1.6vmin 4vmin;border-radius:2vmin;background:rgba(6,26,85,.94);border:.4vmin solid #ffd23f;box-shadow:0 1.6vmin 4vmin rgba(0,0,0,.55);text-align:center}
+#pBanner b{font-size:3.4vmin;font-weight:800}#pBanner span{font-size:2.4vmin;color:#dbe6ff}
+#pBanner.vote{border-color:#6fd3ff}#pBanner.yes{border-color:#3fd16b}#pBanner.no{border-color:#ff5a5a}
+#pBanner.pause{top:50%;transform:translate(-50%,-50%);padding:4vmin 8vmin}#pBanner.pause b{font-size:7vmin}
+/* the mode chooser */
+#pChoose{position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at 50% 30%,#18379a 0%,#0b1c5c 45%,#030a2a 100%);color:#fff;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.pc-box{max-width:960px;width:100%;text-align:center}
+.pc-logo{font-family:'Anton',Impact,sans-serif;font-size:clamp(34px,6vw,64px);text-transform:uppercase;text-shadow:0 4px 0 #061a55}
+.pc-box h1{font-size:clamp(22px,3vw,32px);margin:10px 0 22px}.pc-box p{font-size:18px;color:#dbe6ff}
+.pc-cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.pc-card{flex:1 1 300px;max-width:440px;text-align:left;font:inherit;color:#fff;background:rgba(6,26,85,.85);border:3px solid rgba(255,255,255,.25);border-radius:20px;padding:22px 24px;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.pc-card b{font-size:26px}.pc-card span{font-size:16px;line-height:1.45;color:#dbe6ff}
+.pc-card:hover,.pc-card:focus{border-color:#ffd23f;outline:none;transform:translateY(-2px)}.pc-card.last{border-color:#ffd23f}
+.pc-join{display:inline-block;margin:10px 0 18px;padding:18px 34px;border-radius:99px;background:#ffd23f;color:#061a55;font-weight:800;font-size:22px;text-decoration:none}
+.pc-link{display:block;margin:0 auto;font:inherit;font-size:15px;color:#9fb0d9;background:none;border:none;text-decoration:underline;cursor:pointer}
 </style></head>
 <body>
 <noscript>This game needs JavaScript turned on.</noscript>
@@ -3036,7 +3085,7 @@ var qrcode = function() {
 }));
 
 const ONLINE_BUILD = true;
-const BUILD_STAMP = '2026-12-13T17:54:22Z';
+const BUILD_STAMP = '2026-12-13T19:23:13Z';
 const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
 const PHONE_URL = 'https://gamefactories.net/survey-party/join/';
 const BUZZER_MP3 = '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VWH//+qqWd9mYCFBQF/6wQwFPBQQVEIZaqnt36rM2v/VVV/+MzMx1jqqoUSdrDWSzpVwldwagqWPL5HO6wVBX/9//9YKup/9VUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVX/+6Bkao/0EmfDwwwa8DkjWJkYIwAAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
@@ -4326,7 +4375,7 @@ function createBoard(root, opts = {}) {
     const n = s.net, show = !!(n && n.on && (n.online ? n.showLobby : (n.test || s.phase === 'round-intro' || (s.phase === 'faceoff' && s.fo.first === null))));
     // during the game: a small corner badge so latecomers can still join
     const jb = root.querySelector('.join-badge');
-    if (jb) { const on = !!(n && n.online && n.code && n.site && !show && !['setup', 'title', 'final'].includes(s.phase) && !/^fm/.test(s.phase)); jb.hidden = !on; const jh = on ? `Join: <b>${esc(n.site)}</b> · <b>${esc(n.code)}</b>` : ''; if (jb._h !== jh) { jb._h = jh; jb.innerHTML = jh; } }
+    if (jb) { const on = !!(n && n.online && n.code && n.site && !show && s.phase !== 'setup' && (n.always || (!['title', 'final'].includes(s.phase) && !/^fm/.test(s.phase)))); /* n.always: remote players, so the join info never goes away */ jb.hidden = !on; const jh = on ? `Join: <b>${esc(n.site)}</b> · <b>${esc(n.code)}</b>` : ''; if (jb._h !== jh) { jb._h = jh; jb.innerHTML = jh; } }
     root.querySelector('.bd').classList.toggle('lobby', !!(show && n.online));
     [0, 1].forEach(i => {
       const el = root.querySelector('.qr.q' + i); el.classList.toggle('on', show);
@@ -4477,7 +4526,8 @@ function createBoard(root, opts = {}) {
     // timer
     timerState = s.timer || null;
     const tEl = $('.timer'); tEl.classList.remove('at0', 'at1', 'atc');
-    tEl.classList.add(isFM ? 'atc' : act === 0 ? 'at0' : act === 1 ? 'at1' : 'atc');
+    // Buzz talks from the left gutter, right where the left team's clock goes: with Buzz on, that clock moves to the top corner
+    tEl.classList.add(isFM ? 'atc' : act === 0 ? (s.buzzOn ? 'atc' : 'at0') : act === 1 ? 'at1' : 'atc');
     if (raf) cancelAnimationFrame(raf); drawTimer();
 
     // one-shot effects
@@ -4829,6 +4879,15 @@ const Quips = (() => {
     guessNone: ['Nobody guessed the number one answer. It was {ans}!', 'Number one was {ans}. Nobody saw that coming!'],
     awardsIntro: ['Before I power down, it is time for the Buzz Awards!', 'And now, the Buzz Awards! The most important trophies in the house.'],
     award: ['{title} goes to {n}, with {why}!', 'The {title} award goes to {n}! {why}.', '{title}: {n}, with {why}!'],
+    // Party Mode versions of the lines that talk to the host (no host at a laptop: votes and the VIP instead)
+    party_verify: ['Ooh, close call! {t}, you decide. Vote on your phones!', 'Hmm, so close. {t}, does it count? Vote now!'],
+    party_chal: ['{n} is challenging! {t}, grab your phones and vote.', 'A challenge from {n}! {t}, you be the judge. Vote!'],
+    party_chalYes: ['The vote says it counts! {ans}!', 'Challenge accepted! It is {ans}!'],
+    party_chalNo: ['The vote says no. The strike stands.', 'Challenge denied! Nice try, {n}.'],
+    party_chalNoSteal: ['The vote says no. The steal does not count.', 'Challenge denied! The points stay put. Nice try, {n}.'],
+    party_chalNoFo: ['The vote says no. That answer stays off the board.', 'Challenge denied! Nice try, {n}.'],
+    chalNone: ['I checked the whole board, {n}. Nothing up there is close to that one. The strike stands.', 'Sorry, {n}. My scan found nothing close on the board.'],
+    party_fmVolunteer: ['{t}, who wants to play Fast Money? Volunteers, tap your phone. Then the VIP presses Start.', 'Fast Money time! {t}, tap your phone if you want to play. The VIP will start it.'],
     verify: ['Hmm. Host, does that one count?', 'Ooh, close call. Host, your ruling?'],
     soClose: ['So close, {n}! If you think it counts, tap Challenge.', 'Ooh, nearly, {n}. Tap Challenge if you disagree.'],
     fixYes: ['Correction from the host! That counts as {ans}.', 'The host overrules me! {ans} it is.'],
@@ -5004,7 +5063,7 @@ function runRemoteTv(CH, store) {
     const code = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
     let s; try { s = new WebSocket(`${wsBase()}/pair/${code}?role=tvwait`); } catch (e) { showPair("Can't reach the game server. Check the TV's internet connection."); again(pair); return; }
     ws = s;
-    s.onopen = () => { retry = 0; showPair('On the host screen, choose <b>Smart TV</b> and type this code:', code, 'Host screen: <b>gamefactories.net/survey-party</b> on a laptop, tablet or phone'); };
+    s.onopen = () => { retry = 0; showPair('On the host screen, choose <b>Smart TV</b> and type this code:', code, 'Host screen: <b>gamefactories.net/survey-party</b> on a laptop, tablet or phone<br>No laptop? Open <b>gamefactories.net/survey-party</b> on this TV instead, and everyone plays on their phones (Party Mode).'); };
     s.onmessage = e => {
       let d; try { d = JSON.parse(e.data); } catch (x) { return; }
       if (d.t === 'taken') { pair(); return; }
@@ -5148,6 +5207,8 @@ function runRemoteTv(CH, store) {
     const tm = clone(settings.timers), ty = Math.max(8, Math.min(60, +tm.type || 20));
     let on = false; try { on = isOnline(); } catch (e) { }   // (not set up yet while the page loads)
     if (settings.buzzHost !== false && on) { if (tm.faceoff) tm.faceoff = Math.max(tm.faceoff, ty); if (tm.steal) tm.steal = Math.max(tm.steal, ty + 10); }
+    // Party Mode with players on a video call: 10 more seconds everywhere, for the stream's delay
+    if (typeof PARTY !== 'undefined' && PARTY && PARTY.on && settings.remote) { tm.type = ty + 10; ['faceoff', 'steal', 'fm1', 'fm2'].forEach(k => { if (tm[k]) tm[k] += 10; }); }
     return tm;
   }
   function cfgFromSettings() { return { rounds: settings.rounds, timers: timersCfg(), includeFM: settings.includeFM, showQuestion: settings.showQuestion, strikes: settings.strikes, fmPlayers: settings.fmPlayers, confer: settings.confer, noMult: settings.noMult }; }
@@ -5239,6 +5300,7 @@ function runRemoteTv(CH, store) {
     if (bc) bc.postMessage(m);
     if (tvRemoteN > 0 && tvSend) tvSend(m);
     preview.render(S);
+    if (PARTY && PARTY.on && PARTY.board) PARTY.board.render(S, Date.now());   // Party Mode: the board is on this screen
   }
   function persist() { if (passive) return; store.set(K.game, { S, hist: hist.slice(-40), sid }); }
   function onMessage(d, source) {
@@ -5981,6 +6043,7 @@ function runRemoteTv(CH, store) {
     v.gid = s.gid || '';
     if (ACKS && Object.keys(ACKS).length) v.acks = ACKS;
     if (s.phase === 'final') { const [a, b] = s.teams; v.winner = a.score === b.score ? -1 : a.score > b.score ? 0 : 1; }
+    partyView(v);
     return v;
   }
   function syncPhones() {
@@ -5992,8 +6055,8 @@ function runRemoteTv(CH, store) {
   }
   function onlineNetView() {
     ensureRoom();
-    const showLobby = NET.test || S.phase === 'setup' || S.phase === 'round-intro';
-    return { on: true, online: true, connected: ONL.connected, code: settings.room.code, site: phoneBase().replace(/^https?:\/\//, '').replace(/\/$/, ''), urls: [joinUrl(0), joinUrl(1)], players: ONL.roster.map(p => ({ pid: p.pid, name: p.name, team: p.team, av: p.av, online: p.online })), showLobby, test: NET.test, testOpen: NET.testOpen, testResult: NET.testResult, up: [upName(0), upName(1)], upAv: [upAv(0), upAv(1)], wifi: null, slots: [null, null] };
+    const showLobby = !(PARTY && PARTY.on) && (NET.test || S.phase === 'setup' || S.phase === 'round-intro');   // Party Mode has its own lobby
+    return { on: true, online: true, connected: ONL.connected, code: settings.room.code, site: phoneBase().replace(/^https?:\/\//, '').replace(/\/$/, ''), urls: [joinUrl(0), joinUrl(1)], players: ONL.roster.map(p => ({ pid: p.pid, name: p.name, team: p.team, av: p.av, online: p.online })), showLobby, test: NET.test, testOpen: NET.testOpen, testResult: NET.testResult, always: !!(PARTY && PARTY.on && settings.remote), up: [upName(0), upName(1)], upAv: [upAv(0), upAv(1)], wifi: null, slots: [null, null] };
   }
 
   /* taps from phones */
@@ -6011,6 +6074,7 @@ function runRemoteTv(CH, store) {
     onPhoneAct0(d);
   }
   function onPhoneAct0(d) {
+    if (PARTY && PARTY.on && partyAct(d)) return true;   // votes, the VIP's controls, the audience
     const team = d.team === 1 ? 1 : 0;
     if (d.a === 'ans' && NET.practice && d.key === NET.practice.key) { NET.practice.done[d.pid] = String(d.text || '').slice(0, 40); Sound.pop(2); netRefresh(); return true; }
     if (d.a === 'ans') return onTyped(d);
@@ -6364,6 +6428,7 @@ function runRemoteTv(CH, store) {
     renderScores(); renderTimer();
     $('#undoBtn').disabled = !hist.length;
     if (DIR) syncBuzzBtn();
+    if (PARTY && PARTY.on) renderParty();
   }
 
   /* ---------- click handling ---------- */
@@ -6608,11 +6673,12 @@ function runRemoteTv(CH, store) {
   const typeSecs = () => Math.max(8, Math.min(60, +((settings.timers || {}).type) || 20));
   const edFlags = () => ({ ed: S.ed || settings.edition, adult: !!edById(S.ed || settings.edition).adult, hold: !!DIR.holding });
   const TN = t => S.teams[t].name;
-  const L = (kind, v = {}) => Quips.line(kind, Object.assign({ fam: (S.family || '').trim(), t0: TN(0), t1: TN(1) }, v), edFlags());
+  // Party Mode has no host at a laptop: lines that talk to the host have a Party version (party_<kind>)
+  const L = (kind, v = {}) => Quips.line(PARTY && PARTY.on && Quips.pools['party_' + kind] ? 'party_' + kind : kind, Object.assign({ fam: (S.family || '').trim(), t0: TN(0), t1: TN(1) }, v), edFlags());
   const nmOf = pid => (pid && playerName(pid)) || '';
   /* per-player flags set in the player manager: kids get gentler jokes; "out loud" players say their answer and the host taps it */
   const isKid = pid => !!settings.confer || (settings.kids || []).includes(pid);
-  const isOral = pid => (settings.oral || []).includes(pid);
+  const isOral = pid => !(PARTY && PARTY.on) && (settings.oral || []).includes(pid);   // out loud needs a host to listen
   const upNm = t => upName(t) || TN(t);
 
   /* ---------- Buzz's voice ---------- */
@@ -6927,6 +6993,7 @@ function runRemoteTv(CH, store) {
       let read = -1, dups = S.fm.dupN || 0;
       while (c.here()) {
         const f = S.fm;
+        if (secs && S.timer && !S.timer.endsAt && S.timer.remain <= 0) break;   /* time's up wins over everything else */
         if ((f.dupN || 0) !== dups) { dups = f.dupN || 0; await say(L('fmDup'), 'shock'); continue; }
         if (f.cur >= 0 && f.cur !== read) {
           read = f.cur;
@@ -7089,9 +7156,13 @@ function runRemoteTv(CH, store) {
   /* close call: Buzz stalls while the host decides with one tap */
   function askHost(who, cand) {
     DIR.verify = { who, cand, at: Date.now(), ph: S.phase, n: DIR.n };
-    say(L('verify', { n: who.name }), 'think');
+    if (!(PARTY && PARTY.on && S.rev[cand])) say(L('verify', { n: who.name, t: TN(who.team === 1 ? 0 : 1) }), 'think');
     Sound.ding(); render();
     const v = DIR.verify;
+    if (PARTY && PARTY.on) {   // the other team votes (unless that answer is already up: then it's just a repeat)
+      if (S.rev[cand]) { DIR.verify = null; applyTyped(who, cand); return; }
+      startVote('verify', who, who.text, cand, ok => { if (DIR.verify === v) resolveVerify(ok); }); return;
+    }
     setTimeout(() => { if (DIR.verify === v) resolveVerify(false); }, 30000);   // nobody answered: it doesn't count (the player can still challenge)
   }
   function resolveVerify(yes) {
@@ -7212,6 +7283,7 @@ function runRemoteTv(CH, store) {
     const c = S.chal; if (!c || c.key !== d.key || c.pid !== d.pid || c.state !== 'open' || Date.now() > c.until + 2500) return;
     act(s => { s.chal.state = 'pending'; }, { noUndo: true });
     Sound.ding(); toast(`${d.name} challenges: "${c.text}"`, 4000); render();
+    if (PARTY && PARTY.on) partyChallenge(S.chal);
     return true;
   }
   async function waitChal(c) {
@@ -7219,7 +7291,7 @@ function runRemoteTv(CH, store) {
     if (r === 'gone') return false;
     if (S.chal && S.chal.state === 'open') act(s => { s.chal = null; }, { noUndo: true });
     if (S.chal && S.chal.state === 'pending') {
-      if (!await sayC(c, L('chal', { n: S.chal.name }), 'think')) return false;
+      if (!DIR.chalNone && !await sayC(c, L('chal', { n: S.chal.name, t: TN(S.chal.team === 1 ? 0 : 1) }), 'think')) return false;
       r = await waitFor(c, () => !S.chal || S.chal.state !== 'pending', 120000);
       if (r === 'gone') return false;
       if (r === false) resolveChallenge(-1);
@@ -7237,9 +7309,9 @@ function runRemoteTv(CH, store) {
     } else {
       act(s => { s.chal = null; }, { noUndo: true });
       const ph = DIR.chal && DIR.chal.snap ? DIR.chal.snap.phase : S.phase;   // what a turned-down challenge means depends on when it came
-      DIR.pre.push([L(ph === 'steal' ? 'chalNoSteal' : ph === 'faceoff' ? 'chalNoFo' : 'chalNo', { n: c.name }), 'x']);
+      DIR.pre.push([L(DIR.chalNone ? 'chalNone' : ph === 'steal' ? 'chalNoSteal' : ph === 'faceoff' ? 'chalNoFo' : 'chalNo', { n: c.name }), 'x']);
     }
-    DIR.chal = null; DIR.n++; setTimeout(dirKick, 0); render();
+    DIR.chal = null; DIR.chalNone = false; DIR.n++; setTimeout(dirKick, 0); render();
   }
   function setBuzzPaused(p) {
     DIR.paused = p; DIR.running = null; DIR.tok++;
@@ -7368,6 +7440,297 @@ function runRemoteTv(CH, store) {
       if (v.side && (v.phase === 'faceoff' || v.phase === 'play') && !(fo && fo.up && fo.up[b.team] === b.pid)) later(b.pid + 'guess' + v.side.key, rnd(2500, 12000), () => { if (Math.random() < .6 && S.q) go('guess', { text: botAnswer(S.q, .5) }); });
     }
   }
+
+
+  /* ====================== PARTY MODE ======================
+     The main screen (smart TV, streaming stick, tablet or laptop) runs the show by itself: it shows the
+     lobby and the board full-screen and plays all the sound, and Buzz hosts. Everyone plays on their phones.
+     The first player to join is the VIP: their phone picks the settings and has the controls (start, pause,
+     skip, Fast Money, new game, hand off). Close calls and challenges go to a 10-second vote of the other
+     team (plus the audience); a tie or no votes means the answer counts. Host Mode (the laptop host screen)
+     is untouched and only offered on laptops and tablets. The offline file is Host Mode only. */
+  var PARTY = { on: false, vip: null, vipOff: 0, vote: null, board: null, unlocked: false, device: 'computer', lastVoted: '' };
+  const partyOk = () => typeof ONLINE_BUILD !== 'undefined' && ONLINE_BUILD;
+
+  /* what this device is: a TV (or streaming stick or console), a phone, or a computer/tablet */
+  function deviceKind() {
+    const q = new URLSearchParams(location.search).get('device');
+    if (['tv', 'phone', 'computer', 'tablet'].includes(q)) return q;
+    const ua = navigator.userAgent || '';
+    if (/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|HbbTV|Viera|\bAFT[A-Z]|CrKey|GoogleTV|Google TV|Android TV|AndroidTV|\bRoku|PlayStation|Xbox|Nintendo|VIDAA|Opera TV|OMI\/|Large Screen/i.test(ua)) return 'tv';
+    const touch = (navigator.maxTouchPoints || 0) > 1;
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch)) return 'tablet';
+    if (/iPhone|iPod|Windows Phone|Android.*Mobile|Mobile.*Firefox/.test(ua)) return 'phone';
+    if (/Android/.test(ua)) return 'tablet';
+    const mm = x => { try { return matchMedia(x).matches; } catch (e) { return false; } };
+    if (!mm('(hover: hover)') && !mm('(pointer: fine)') && !mm('(pointer: coarse)')) return 'tv';   // nothing to point with: a TV remote
+    return 'computer';
+  }
+
+  function partyBoot() {
+    if (!partyOk() || passive) return;
+    PARTY.device = deviceKind();
+    PARTY.vip = settings.partyVip || null;
+    const force = new URLSearchParams(location.search).get('mode');
+    if (force === 'party' || force === 'host') { chooseMode(force); return; }
+    if (S.phase !== 'setup') { if (settings.mode === 'party') partyOn(); return; }   // a game in progress picks up where it was
+    let chosen = ''; try { chosen = sessionStorage.getItem('xfeud.mode') || ''; } catch (e) { }
+    if (chosen === 'party' || chosen === 'host') { chooseMode(chosen); return; }
+    if (PARTY.device === 'tv') { chooseMode('party', true); return; }
+    showChooser();
+  }
+  function chooseMode(m, auto) {
+    settings.mode = m; saveSettings();
+    if (!auto) try { sessionStorage.setItem('xfeud.mode', m); } catch (e) { }
+    const ch = $('#pChoose'); if (ch) ch.remove();
+    if (m === 'party') partyOn(); else partyOff();
+  }
+  function showChooser() {
+    const old = $('#pChoose'); if (old) old.remove();
+    const d = document.createElement('div'); d.id = 'pChoose';
+    const phone = PARTY.device === 'phone' && !d.dataset.any;
+    const last = settings.mode === 'host' ? 'host' : 'party';
+    const draw = any => {
+      d.innerHTML = PARTY.device === 'phone' && !any ? `<div class="pc-box">
+          <div class="pc-logo">Family Survey Party</div>
+          <h1>Joining a game?</h1><p>Phones are the controllers. The game itself shows on a TV, tablet or laptop.</p>
+          <a class="pc-join" href="${esc(phoneBase())}">📱 Join a game</a>
+          <button class="pc-link" data-pc="any">Use this phone as the main screen anyway</button></div>`
+        : `<div class="pc-box">
+          <div class="pc-logo">Family Survey Party</div>
+          <h1>How are you playing tonight?</h1>
+          <div class="pc-cards">
+            <button class="pc-card ${last === 'party' ? 'last' : ''}" data-pc="party"><b>🎉 Party Mode</b><span>This screen shows the game. Everyone plays on their phones, and the first player to join gets the controls. Best for a TV, a streaming stick or a tablet.</span></button>
+            <button class="pc-card ${last === 'host' ? 'last' : ''}" data-pc="host"><b>🎤 Host Mode</b><span>You run the show from this ${PARTY.device === 'tablet' ? 'tablet' : 'laptop'} and can see the answers. The board goes on the TV.</span></button>
+          </div></div>`;
+      const f = d.querySelector('.last') || d.querySelector('.pc-join'); if (f) setTimeout(() => f.focus(), 30);
+    };
+    d.addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (!b) return; if (b.dataset.pc === 'any') draw(true); else chooseMode(b.dataset.pc); });
+    draw(false); document.body.appendChild(d);
+  }
+
+  function partyOn() {
+    PARTY.on = true;
+    settings.mode = 'party'; settings.phoneMode = 'online'; settings.buzzHost = true; saveSettings();   // Party Mode needs the phones online and Buzz hosting
+    document.body.classList.add('party');
+    if (!$('#party')) buildParty();
+    if (!ONL.connected) onlineConnect();
+    applyHostTheme(); netRefresh(); renderParty();
+  }
+  function partyOff() {
+    PARTY.on = false; document.body.classList.remove('party');
+    const p = $('#party'); if (p) p.remove(); PARTY.board = null;
+    netRefresh();
+  }
+  function buildParty() {
+    const p = document.createElement('div'); p.id = 'party';
+    p.innerHTML = `<div id="pBoard"></div><div id="pLobby"></div><div id="pBanner" hidden></div>
+      <button id="pSound" hidden>🔊 Press <b>OK</b> to turn on the sound</button>
+      <button id="pMore" class="p-more" hidden></button>`;
+    document.body.appendChild(p);
+    PARTY.board = createBoard($('#pBoard'));
+    PARTY.board.render(S, Date.now());
+    $('#pSound').onclick = partyUnlock;
+    $('#pMore').onclick = () => { if (S.phase !== 'setup') return; showChooser(); };
+  }
+  function partyUnlock() {
+    if (PARTY.unlocked) return;
+    PARTY.unlocked = true;
+    try { Sound.init(); Sound.ding(0); } catch (e) { }
+    try { keepScreenAwake(); } catch (e) { }
+    renderParty();
+  }
+  // a TV remote's OK (Enter) or any key turns the sound on, even if the button lost focus
+  window.addEventListener('keydown', e => { if (PARTY.on && !PARTY.unlocked && (e.key === 'Enter' || e.key === ' ' || e.keyCode === 13)) { e.preventDefault(); partyUnlock(); } });
+  window.addEventListener('pointerdown', () => { if (PARTY.on && !PARTY.unlocked) partyUnlock(); });
+
+  const partyPlayers = () => ONL.roster.filter(p => p.team === 0 || p.team === 1);
+  const vipPlayer = () => partyPlayers().find(p => p.pid === PARTY.vip) || null;
+  function partyJoinUrl() { return joinUrl(0).replace(/&t=0$/, '').replace(/([?&])t=0&/, '$1'); }
+  const pQrCache = {};
+  function pQr(url) {
+    if (pQrCache[url]) return pQrCache[url];
+    try { if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; const q = qrcode(0, 'M'); q.addData(url); q.make(); return (pQrCache[url] = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })); } catch (e) { return ''; }
+  }
+
+  /* ---------- the VIP: the first player to join; passes on if they're gone 20 seconds ---------- */
+  function vipTick() {
+    if (!PARTY.on) return;
+    const pl = partyPlayers(), cur = pl.find(p => p.pid === PARTY.vip);
+    if (cur && cur.online) { PARTY.vipOff = 0; return; }
+    if (cur) { if (!PARTY.vipOff) PARTY.vipOff = Date.now(); if (Date.now() - PARTY.vipOff < 20000) return; }
+    const next = pl.filter(p => p.online && p.pid !== PARTY.vip).sort((a, b) => (a.joined || 0) - (b.joined || 0))[0];
+    if (next) setVip(next.pid, !!PARTY.vip);
+    else if (!cur && PARTY.vip) { PARTY.vip = null; settings.partyVip = null; saveSettings(); netRefresh(); }
+  }
+  function setVip(pid, announce) {
+    PARTY.vip = pid; PARTY.vipOff = 0; settings.partyVip = pid; saveSettings();
+    const p = vipPlayer(); if (announce && p) partyNote(`👑 ${p.name} is the VIP now`);
+    netRefresh();
+  }
+  let noteT = 0;
+  function partyNote(msg) { PARTY.note = msg; clearTimeout(noteT); noteT = setTimeout(() => { PARTY.note = ''; renderParty(); }, 5000); renderParty(); }
+
+  /* ---------- what the phones get for Party Mode ---------- */
+  function partyView(v) {
+    if (!PARTY.on) return;
+    const vip = vipPlayer();
+    v.party = { vip: PARTY.vip, vipName: vip ? vip.name : '', paused: !!S.paused, phase: S.phase };
+    if (S.phase === 'setup') v.party.set = { ed: settings.edition, fam: settings.family || '', rounds: settings.rounds, rating: settings.rating === 'r' ? 'r' : 'pg13', fm: settings.includeFM !== false, remote: !!settings.remote,
+      eds: EDITIONS.map(e => [e.id, e.name, e.adult ? 1 : 0]), canStart: [0, 1].every(t => teamPlayers(t).some(p => p.online)) };
+    if (S.phase === 'fm-intro' && S.fm && !S.fm.confirmed) v.party.fmWait = true;
+    if (S.ask && !S.paused && S.ask.kind !== 'practice') v.party.canSkip = true;
+    const vt = PARTY.vote;
+    if (vt) v.vote = { id: vt.id, kind: vt.kind, team: vt.team, name: vt.name, pid: vt.pid, text: vt.text, cand: vt.cand, left: Math.max(0, Math.round((vt.until - Date.now()) / 1000)), voted: Object.keys(vt.votes) };
+    // remote players (on a video call) can't always read the TV: their phones show the revealed answers too
+    if (settings.remote && S.q && ['faceoff', 'playpass', 'play', 'steal', 'round-end'].includes(S.phase))
+      v.board = { n: S.q.answers.length, rev: S.q.answers.map((a, i) => S.rev[i] ? [i, a.t, a.p] : null).filter(Boolean), strikes: S.strikes || 0, q: settings.showQuestion !== false ? S.q.text : '' };
+  }
+
+  /* ---------- phone taps that belong to Party Mode ---------- */
+  function partyAct(d) {
+    if (!PARTY.on) return false;
+    if (d.a === 'vote') { voteIn(d); return true; }
+    if (d.team === 2) return d.a !== 'guess';   // the audience only votes and guesses the #1 answer
+    if (!/^vip/.test(d.a)) return false;
+    if (d.pid !== PARTY.vip) return true;
+    const x = String(d.text || '');
+    switch (d.a) {
+      case 'vipSet': if (S.phase === 'setup') partySet(String(d.key || ''), x); break;
+      case 'vipStart': if (S.phase === 'setup') partyStart(); break;
+      case 'vipPause': partyPause(true); break;
+      case 'vipResume': partyPause(false); break;
+      case 'vipSkip': if (S.ask && !S.paused) skipAsk(); break;
+      case 'vipFm': if (S.phase === 'fm-intro' && S.fm && !S.fm.confirmed) act(s => { s.fm.confirmed = true; }, { noUndo: true }); break;
+      case 'vipNew': partyNew(); break;
+      case 'vipGive': { const p = partyPlayers().find(q => q.pid === x && q.online); if (p) setVip(p.pid, true); break; }
+      case 'vipMove': if (S.phase === 'setup') { const p = partyPlayers().find(q => q.pid === x); if (p) relaySend({ t: 'move', pid: p.pid, team: 1 - p.team }); } break;
+    }
+    netRefresh(); return true;
+  }
+  function partySet(k, x) {
+    if (k === 'ed') { if (EDITIONS.some(e => e.id === x) && x !== settings.edition) switchEdition(x); return; }
+    if (k === 'rating') { settings.rating = x === 'r' ? 'r' : 'pg13'; switchEdition(settings.edition); return; }
+    if (k === 'fam') { settings.family = x.replace(/[<>]/g, '').trim().slice(0, 24); saveSettings(); act(s => { s.family = settings.family; }, { noUndo: true }); applyHostTheme(); return; }
+    if (k === 'rounds') { const n = Math.round(+x); if (n >= 2 && n <= 8) settings.rounds = n; }
+    if (k === 'fm') settings.includeFM = x === '1';
+    if (k === 'remote') settings.remote = x === '1';
+    saveSettings(); render();
+  }
+  function partyStart() {
+    if (![0, 1].every(t => teamPlayers(t).some(p => p.online))) return;
+    if (!PARTY.unlocked) partyUnlock();   // the VIP pressed start: sound comes on if the browser allows it
+    startGame();
+  }
+  function partyNew() {
+    if (PARTY.vote) PARTY.vote = null;
+    if (S.paused) { DIR.paused = false; }
+    newGame(); relaySend({ t: 'lock', on: false });
+  }
+  function partyPause(on) {
+    if (!S.buzzOn || ['setup', 'final'].includes(S.phase)) return;
+    if (on && !S.paused) {
+      act(s => { s.paused = true; Engine.timerPause(s); s.ask = null; }, { noUndo: true });
+      DIR.paused = true; DIR.running = null; DIR.tok++; Sound.stopSay(); Sound.thinking(false);
+    } else if (!on && S.paused) {
+      act(s => { s.paused = false; Engine.timerResume(s); }, { noUndo: true });
+      DIR.paused = false; DIR.done.clear(); setTimeout(dirKick, 50);
+    }
+  }
+
+  /* ---------- votes: close calls and challenges ---------- */
+  function voters(v) { return ONL.roster.filter(p => p.online && (p.team === v.team || p.team === 2) && p.pid !== v.pid); }
+  function startVote(kind, who, text, cand, done) {
+    const team = who.team === 1 ? 0 : 1;
+    const v = { id: Math.random().toString(36).slice(2, 8), kind, team, name: who.name, pid: who.pid, text, cand: S.q.answers[cand].t, i: cand, until: Date.now() + 10000, votes: {}, done };
+    PARTY.vote = v; PARTY.lastVoted = who.pid + ':' + normAns(text);
+    if (!voters(v).length) { setTimeout(() => endVote(v), 1200); }
+    Sound.ding(); netRefresh();
+    return v;
+  }
+  function voteIn(d) {
+    const v = PARTY.vote; if (!v || d.key !== v.id || Date.now() > v.until + 1500) return;
+    if (!voters(v).some(p => p.pid === d.pid) || v.votes[d.pid] !== undefined) return;
+    v.votes[d.pid] = d.text === 'y'; Sound.pop(1);
+    if (voters(v).every(p => v.votes[p.pid] !== undefined)) setTimeout(() => endVote(v), 600);
+    netRefresh();
+  }
+  function endVote(v) {
+    if (PARTY.vote !== v) return;
+    const vals = Object.values(v.votes), yes = vals.filter(Boolean).length, no = vals.length - yes;
+    PARTY.vote = null; v.result = { yes, no, ok: yes >= no };   // a tie, or no votes, counts it
+    PARTY.lastResult = v; setTimeout(() => { if (PARTY.lastResult === v) { PARTY.lastResult = null; renderParty(); } }, 4500);
+    netRefresh();
+    v.done(v.result.ok);
+  }
+  setInterval(() => { if (PARTY.vote && Date.now() > PARTY.vote.until) endVote(PARTY.vote); if (PARTY.on) { vipTick(); renderPartyBanner(); } }, 300);
+
+  /* a challenge: the closest hidden answer to what they typed goes to a vote (nothing close: it doesn't count) */
+  function partyChallenge(c) {
+    if (PARTY.lastVoted === c.pid + ':' + normAns(c.text)) { setTimeout(() => resolveChallenge(-1), 400); return; }   // the vote already ruled on it
+    const t = normAns(c.text); let best = -1, bs = 0;
+    if (S.q) S.q.answers.forEach((a, i) => {
+      if (S.rev[i] && !(S.revBy[i] === -1 && S.phase === 'round-end')) return;
+      const alts = [a.t].concat(a.t.split(/\s*[\/,]\s*|\s+or\s+/i), a.alias || []).map(normAns).filter(Boolean);
+      for (const n of alts) { const sc = scoreOne(n, t); if (sc > bs) { bs = sc; best = i; } }
+    });
+    if (best < 0 || bs < .2) { DIR.chalNone = true; setTimeout(() => resolveChallenge(-1), 400); return; }
+    startVote('chal', { pid: c.pid, name: c.name, team: c.team }, c.text, best, ok => { if (S.chal && S.chal.state === 'pending') resolveChallenge(ok ? best : -1); });
+  }
+
+  /* ---------- the main screen ---------- */
+  function renderParty() {
+    if (!PARTY.on || !$('#party')) return;
+    const setup = S.phase === 'setup', lob = $('#pLobby');
+    lob.hidden = !setup;
+    if (setup) { const h = lobbyHtml(); if (lob._h !== h) { lob._h = h; lob.innerHTML = h; } }
+    const snd = $('#pSound'); snd.hidden = PARTY.unlocked;
+    if (!PARTY.unlocked && document.activeElement !== snd) try { snd.focus({ preventScroll: true }); } catch (e) { }
+    const more = $('#pMore'); more.hidden = !setup; more.textContent = PARTY.device === 'tv' ? 'Not a TV? More options' : 'Switch to Host Mode';
+    renderPartyBanner();
+  }
+  function lobbyHtml() {
+    const ed = edById(settings.edition), fam = (settings.family || '').trim(), url = partyJoinUrl();
+    const site = phoneBase().replace(/^https?:\/\//, '').replace(/\/$/, ''), code = settings.room.code;
+    const vip = vipPlayer(), aud = ONL.roster.filter(p => p.team === 2 && p.online).length;
+    const teams = [0, 1].map(t => {
+      const list = teamPlayers(t);
+      return `<div class="pl-team t${t}"><div class="pl-tname">${esc(settings.teams[t] || ed.teams[t])}</div>
+        <div class="pl-tiles">${list.length ? list.map(p => `<span class="pl-p ${p.online ? '' : 'off'}">${avatarHtml(settings.edition, p.av, '', true)}<small>${p.pid === PARTY.vip ? '👑 ' : ''}${esc(p.name)}</small></span>`).join('') : '<em>Waiting for players…</em>'}</div></div>`;
+    }).join('');
+    const ready = [0, 1].every(t => teamPlayers(t).some(p => p.online));
+    const sum = `${esc(ed.name)}${ed.adult ? (settings.rating === 'r' ? ' (R)' : ' (PG-13)') : ''} · ${settings.rounds} rounds${settings.includeFM !== false ? ' + Fast Money' : ''}${settings.remote ? ' · remote players' : ''}`;
+    const status = !partyPlayers().length ? 'Grab your phones and join! The first one in gets the controls.'
+      : !vip ? 'Waiting for a player…'
+      : !ready ? `👑 <b>${esc(vip.name)}</b> is the VIP. Waiting for at least one player on each team.`
+      : `👑 <b>${esc(vip.name)}</b> is the VIP: press <b>Start</b> on your phone when everyone's in.`;
+    return `<div class="pl-wrap" style="--t0:${ed.tc[0]};--t1:${ed.tc[1]}">
+      <div class="pl-head"><div class="pl-fam">${esc(fam ? fam + ' Family' : ed.banner)}</div><div class="pl-logo">Family Survey Party</div></div>
+      <div class="pl-main">
+        <div class="pl-join"><div class="pl-qr">${pQr(url)}</div><div class="pl-step">Scan with your phone's camera</div>
+          <div class="pl-or">or go to <b>${esc(site)}</b></div><div class="pl-code">Room code <b>${esc(code)}</b></div></div>
+        <div class="pl-teams">${teams}</div>
+      </div>
+      <div class="pl-status">${status}${aud ? ` <span class="pl-aud">🍿 ${aud} in the audience</span>` : ''}</div>
+      <div class="pl-sum">${sum}</div></div>`;
+  }
+  function renderPartyBanner() {
+    const b = $('#pBanner'); if (!b) return;
+    let h = '', cls = '';
+    const v = PARTY.vote, r = PARTY.lastResult;
+    if (S.paused && S.phase !== 'setup') { const vp = vipPlayer(); h = `<b>⏸ Paused</b><span>${vp ? esc(vp.name) + ' can resume from their phone' : 'The VIP can resume from their phone'}</span>`; cls = 'pause'; }
+    else if (v) {
+      const n = voters(v).length, k = Object.keys(v.votes).length, left = Math.max(0, Math.ceil((v.until - Date.now()) / 1000));
+      h = `<b>📱 ${esc(S.teams[v.team].name)}${ONL.roster.some(p => p.team === 2 && p.online) ? ' and the audience' : ''}: vote on your phones!</b><span>${v.kind === 'chal' ? `${esc(v.name)} challenges` : 'Close call'}: does “${esc(v.text)}” count? · ${k} of ${n} voted · ${left}</span>`; cls = 'vote';
+    } else if (r) { h = `<b>${r.result.ok ? '✓ It counts!' : '✕ It doesn’t count'}</b><span>Vote: ${r.result.yes} yes, ${r.result.no} no${r.result.yes === r.result.no ? ' (a tie counts it)' : ''}</span>`; cls = r.result.ok ? 'yes' : 'no'; }
+    else if (PARTY.note) { h = `<b>${esc(PARTY.note)}</b>`; cls = 'note'; }
+    else if (S.phase !== 'setup' && PARTY.vip && PARTY.vipOff) { const s = Math.max(0, 20 - Math.round((Date.now() - PARTY.vipOff) / 1000)); h = `<b>Waiting for the VIP…</b><span>Next player gets the controls in ${s}</span>`; cls = 'note'; }
+    if (b._h !== h + cls) { b._h = h + cls; b.innerHTML = h; b.className = cls; b.hidden = !h; }
+  }
+  setTimeout(partyBoot, 0);
+  window.__partyTest = (what, x) => typeof window.__feudFast !== 'number' ? null   /* tests only */
+    : what === 'match' ? matchAnswer(S.q, x)
+    : what === 'state' ? { on: PARTY.on, vip: PARTY.vip, device: PARTY.device, unlocked: PARTY.unlocked, vote: PARTY.vote ? { kind: PARTY.vote.kind, team: PARTY.vote.team, n: voters(PARTY.vote).length, votes: Object.keys(PARTY.vote.votes).length } : null, last: PARTY.lastResult ? PARTY.lastResult.result : null } : null;
 
   applyHostTheme(); if (hostStart()) { render(); broadcast(); initNet(); onlineConnect(); } else render(); Sound.setEdition(S.phase === 'setup' ? settings.edition : S.ed);
   if (saved && saved.S && S.phase !== 'setup') toast('Game restored — click anywhere to turn the sound back on', 4500);

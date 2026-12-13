@@ -42,6 +42,20 @@ input.code{font-family:'Anton',Impact,sans-serif;font-size:40px;letter-spacing:.
 .pp{display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px}
 .pp .btn{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:38px;letter-spacing:.05em;text-transform:uppercase;padding:18px}
 .pp .btn.pass{background:#2a4bb8;color:#fff;box-shadow:0 5px 0 #142a70}
+#vip{margin:0 0 14px}#vip .vip-card{padding:14px;border-radius:16px;background:rgba(255,210,63,.12);border:2px solid #ffd23f}
+.vip-h{font-size:22px;font-weight:800;color:#ffd23f}#vip label{display:block;margin:12px 0 0;font-weight:700;font-size:16px}#vip select,#vip input[type=text]{width:100%;margin:6px 0 0;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:2px solid rgba(255,255,255,.25);background:#0a1a55;color:#fff}
+#vip .row{display:flex;gap:8px}#vip .row input{flex:1;min-width:0}#vip .row .btn{width:auto;margin:6px 0 0;padding:0 16px}
+#vip label.tg{display:flex;gap:10px;align-items:flex-start;font-weight:600}#vip label.tg input{width:24px;height:24px;margin:2px 0 0;flex:0 0 auto}#vip label.tg small{display:block;font-weight:400;color:#cfe0ff;font-size:14px}
+.seg{display:flex;gap:8px;margin-top:6px}.seg button{flex:1;font:inherit;font-weight:800;font-size:16px;padding:10px;border-radius:10px;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff}.seg button.sel{background:#ffd23f;color:#061a55;border-color:#ffd23f}
+.vip-teams{display:flex;gap:8px;margin-top:12px}.vip-teams>div{flex:1;min-width:0;background:rgba(0,0,0,.25);border-radius:12px;padding:8px}.vip-teams b{display:block;font-size:15px;margin-bottom:4px}
+.vip-pl{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:15px}.vip-pl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vip-pl button{font:inherit;font-size:14px;padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff}
+.vip-note{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,210,63,.12);font-size:16px}
+#vip.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(4,14,52,.97);border-top:2px solid #ffd23f}
+.vip-bar{display:flex;gap:8px;align-items:center}.vip-bar .crown{font-size:22px}.vip-bar button{flex:1;font:inherit;font-weight:800;font-size:16px;padding:12px 8px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff}.vip-bar button.gold{background:#ffd23f;color:#061a55;border-color:#ffd23f}.vip-bar button.more{flex:0 0 52px}
+.vip-more{margin-top:10px;display:flex;flex-direction:column;gap:8px}.vip-more .btn{margin:0}
+body.has-vipbar{padding-bottom:110px}
+.vt-said{font-size:34px;margin:2px 0 8px}.vt-row{display:flex;gap:10px;margin-top:8px}.vt-row .btn{flex:1;margin:0;font-size:20px}.vt-yes{background:#2fbf5c!important;color:#fff!important}.vt-no{background:#e5484d!important;color:#fff!important}
+.mb{margin:14px 0 0;padding:12px;border-radius:14px;background:rgba(0,0,0,.3);text-align:left}.mb .mbq{font-weight:700;margin-bottom:6px}.mb ol{margin:0;padding-left:26px}.mb li{padding:3px 0;font-size:17px}.mb li b{float:right}.mb .x{color:#ff6b6b;font-weight:800;margin-top:6px}
 #side{margin:14px 0 0;padding:14px;border-radius:16px;background:rgba(255,255,255,.08);border:2px dashed rgba(255,210,63,.55)}#side h2{margin:0 0 4px;font-size:20px}#side p{margin:4px 0}#side .row{display:flex;gap:8px;margin-top:8px}#side .row input{flex:1;min-width:0;margin:0}#side .row .btn{width:auto;margin:0;padding:0 18px}
 .ideas{list-style:none;margin:8px 0 0;padding:0}.ideas li{padding:6px 10px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:17px}.ideas li.me{outline:2px solid #ffd23f}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chips button{font:inherit;font-size:17px;font-weight:700;padding:8px 12px;border-radius:999px;border:2px solid #ffd23f;background:rgba(255,210,63,.15);color:#fff;cursor:pointer}
@@ -124,6 +138,7 @@ header .me .av{font-size:15px;margin-right:6px}
 </style></head>
 <body>
 <header id="hd"><span class="k" id="hk">Family Survey Party</span><span class="t" id="ht">Join the game</span><span class="me" id="hm"></span></header>
+<section id="vip" hidden></section>
 <main id="main"></main>
 <section id="side" hidden></section>
 <div class="net" id="net">Reconnecting…</div>
@@ -236,8 +251,8 @@ const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
   // ---------- look ----------
   const TC = ['#e23b3b', '#23b35a'];
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const ch = s => Math.round(((n >> s) & 255) * f); return '#' + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, '0')).join(''); };
-  const teamName = t => (view && view.teams && view.teams[t] && view.teams[t].name) || ['Team 1', 'Team 2'][t];
-  const teamColor = t => { const c = view && view.teams && view.teams[t] && view.teams[t].color; return /^#[0-9a-f]{6}$/i.test(c || '') ? c : TC[t]; };
+  const teamName = t => t === 2 ? 'Audience' : (view && view.teams && view.teams[t] && view.teams[t].name) || ['Team 1', 'Team 2'][t];
+  const teamColor = t => { if (t === 2) return '#6b7aa6'; const c = view && view.teams && view.teams[t] && view.teams[t].color; return /^#[0-9a-f]{6}$/i.test(c || '') ? c : TC[t]; };
   const avHtml = (i, cls = '', idle = false) => { const l = view && view.avatars; if (!l || i === undefined || i === null || !l[i]) return ''; return `<span class="av ${cls} ${idle ? 'idle' + (i % 6) : ''}" data-av="${i}" style="--avc:${l[i][1]}${idle ? `;animation-delay:-${((i * 0.73) % 3).toFixed(2)}s` : ''}">${l[i][0]}</span>`; };
   /* tapping your own avatar: it does its action, bursts, pops, and (before the show) does the same on the TV */
   const AV_ACTIONS = ['hop', 'wobble', 'spin', 'shake', 'ring', 'flip', 'pulse', 'jiggle'];
@@ -277,6 +292,10 @@ const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
     if (!exists) return { k: 'noroom' };
     if (!me) return { k: 'join' + (kicked ? 'K' : '') };
     const v = view || {}, mine = me.pid || pid;
+    // Party Mode: a vote (the other team and the audience decide close calls and challenges)
+    const vt = v.vote;
+    if (vt && v.party && (me.team === vt.team || me.team === 2) && mine !== vt.pid) return { k: `vote|${vt.id}|${(vt.voted || []).includes(mine) || votedLocal[vt.id] ? 1 : 0}`, s: 'vote' };
+    if (me.team === 2) return { k: `aud|${v.phase}|${v.label || ''}|${(v.scores || []).join()}|${v.winner}|${vt ? vt.id : ''}|${v.board ? JSON.stringify(v.board) : ''}|${(v.awards || []).length}`, s: 'aud' };
     if (v.test && v.test.on) {
       const f = v.test.first;
       return { k: `test|${v.test.key}|${v.test.open}|${f ? f.pid : ''}`, s: 'test' };
@@ -301,13 +320,13 @@ const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
       if (slot >= 0 && v.phase === 'fm-play' && v.fm.p === slot) return { k: `fmplay|${v.fm.p}|${v.fm.cur}|${v.fm.done}|${v.fm.dupN || 0}`, s: 'fmplay', slot };
       return { k: `fm|${v.phase}|${v.fm.p}|${slot}|${(v.fm.names || []).join()}|${v.fm.callBack ? 1 : 0}`, s: 'fm', slot };
     }
-    return { k: `watch|${v.ask ? v.ask.key + v.ask.name : ''}|${v.teamAns ? v.teamAns.text : ''}|${v.queue ? v.queue.pids.join() : ''}|${v.phase}|${v.label || ''}|${v.playing}|${v.steal}|${(v.scores || []).join()}|${v.winner}|${v.sideRes ? v.sideRes.key + v.sideRes.right.join() : ''}|${(v.awards || []).length}|${locked}|${(v.avatars || []).map(a => a[0]).join('')}|${players.map(p => p.pid + p.av + p.team + p.name + p.online).join(',')}`, s: 'watch' };
+    return { k: `watch|${v.ask ? v.ask.key + v.ask.name : ''}|${v.teamAns ? v.teamAns.text : ''}|${v.queue ? v.queue.pids.join() : ''}|${v.phase}|${v.label || ''}|${v.playing}|${v.steal}|${(v.scores || []).join()}|${v.winner}|${v.vote ? v.vote.id + ':' + (v.vote.voted || []).length : ''}|${v.board ? JSON.stringify(v.board) : ''}|${v.winner}|${v.sideRes ? v.sideRes.key + v.sideRes.right.join() : ''}|${(v.awards || []).length}|${locked}|${(v.avatars || []).map(a => a[0]).join('')}|${players.map(p => p.pid + p.av + p.team + p.name + p.online).join(',')}`, s: 'watch' };
   }
 
   function render(force) {
     paintHeader();
     const sc = screen();
-    drawSide(sc);
+    drawSide(sc); drawVip();
     const key = sc.k + '|' + (me ? me.team + me.name : '');
     if (!force && key === lastKey) { tick(); return; }
     const prev = lastKey; lastKey = key;
@@ -335,17 +354,24 @@ const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
             ${kicked ? '<p class="err">The host removed you from this game. If that was a mistake, ask the host to let you back in, then tap Join.</p>' : ''}
             ${dupName ? `<p class="err">Someone here is already called “${esc(dupName)}”. Add an initial, like “${esc(dupName)} B”.</p>` : ''}
             <input id="nm" maxlength="18" placeholder="Your name" autocomplete="nickname" value="${esc(name)}">
-            <p class="small">Pick your team</p>
-            <div class="team-pick">${[0, 1].map(i => `<button data-t="${i}" class="${t === i ? 'sel' : ''}" style="background:${teamColor(i)}">${esc(teamName(i))}</button>`).join('')}</div>
-            <button class="btn" id="join" ${joining ? 'disabled' : ''}>${joining ? 'Joining…' : 'Join'}</button>
+            ${v.party ? '' : `<p class="small">Pick your team</p>
+            <div class="team-pick">${[0, 1].map(i => `<button data-t="${i}" class="${t === i ? 'sel' : ''}" style="background:${teamColor(i)}">${esc(teamName(i))}</button>`).join('')}</div>`}
+            <button class="btn" id="join" ${joining ? 'disabled' : ''}>${joining ? 'Joining…' : v.party ? 'Join the game' : 'Join'}</button>
+            ${v.party ? `<button class="btn ghost" id="joinAud" ${joining ? 'disabled' : ''}>🍿 Just watch and vote</button><p class="small">Teams are balanced for you. The audience votes on close calls.</p>` : ''}
             ${hostOnline ? '' : '<p class="small">Waiting for the game on the TV…</p>'}`;
           m.querySelectorAll('.team-pick button').forEach(b => b.onclick = () => { name = $('#nm').value; t = +b.dataset.t; draw(); });
           $('#join').onclick = () => {
             name = $('#nm').value.trim(); if (!name) { $('#nm').focus(); return; }
+            if (v.party) t = 'auto';   // Party Mode: the game balances the teams
             if (t === null) { m.querySelector('.small').classList.add('err'); m.querySelector('.small').textContent = 'Tap your team first'; return; }
             unlockAudio(); keepAwake(); store.set('feud.name', name); kicked = false; dupName = ''; joining = true;
             if (!send({ t: 'join', team: t, name })) joining = false;
-            wantTeam = t; draw();
+            wantTeam = v.party ? null : t; draw();
+          };
+          if ($('#joinAud')) $('#joinAud').onclick = () => {
+            name = $('#nm').value.trim(); if (!name) { $('#nm').focus(); return; }
+            unlockAudio(); keepAwake(); store.set('feud.name', name); kicked = false; dupName = ''; joining = true;
+            if (!send({ t: 'join', team: 2, name })) joining = false; draw();
           };
         };
         draw(); break;
@@ -410,7 +436,7 @@ const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
       }
       case 'chal': {
         const c = v.chal;
-        if (c.state === 'pending') { m.innerHTML = `<div class="kick">Challenge</div><h1>Sent to the host!</h1><p>They're deciding if “${esc(c.text)}” counts…</p>`; break; }
+        if (c.state === 'pending') { m.innerHTML = `<div class="kick">Challenge</div><h1>${v.party ? 'Put to a vote!' : 'Sent to the host!'}</h1><p>${v.party ? 'The other team is voting on' : 'They\'re deciding if'} “${esc(c.text)}”${v.party ? '' : ' counts'}…</p>`; break; }
         if (!prev.startsWith('chal|')) buzzMe([60, 40, 60]);
         m.innerHTML = `<div class="kick">Not on the board</div><h1>“${esc(c.text)}”</h1><p>Think it should count?</p>
           <button class="btn" id="ch">⚑ Challenge</button><p class="small" id="chl"></p>`;
@@ -437,14 +463,14 @@ const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
       case 'fmplay': drawFM(true); break;
       case 'fmvol': {
         const mineVol = (v.fmVol.vols || []).includes(me.pid || pid);
-        m.innerHTML = `<div class="kick">Fast Money</div><h1 class="gold">${esc(teamName(me.team))} plays Fast Money!</h1>` + (mineVol ? `<p style="font-size:22px">✋ You volunteered! The host picks the players.</p>` : `<p>Want to play? Tap to volunteer, then the host picks.</p><button class="btn" id="vol">✋ I'll play!</button>`) + scoreHtml();
+        m.innerHTML = `<div class="kick">Fast Money</div><h1 class="gold">${esc(teamName(me.team))} plays Fast Money!</h1>` + (mineVol ? `<p style="font-size:22px">✋ You volunteered! ${v.party ? 'Volunteers play first when the VIP starts Fast Money.' : 'The host picks the players.'}</p>` : `<p>Want to play? Tap to volunteer${v.party ? '. Volunteers play first.' : ', then the host picks.'}</p><button class="btn" id="vol">✋ I'll play!</button>`) + scoreHtml();
         if ($('#vol')) $('#vol').onclick = () => { send({ t: 'act', a: 'fmvol' }); $('#vol').disabled = true; $('#vol').textContent = 'Sending…'; };
         break;
       }
       case 'fm': {
         const fm = v.fm, slot = sc.slot;
         let body;
-        if (slot >= 0 && v.phase === 'fm-intro') body = `<h1 class="gold">You're playing Fast Money!</h1><p>You're player ${slot + 1}${fm.players.length > 1 ? ' of 2' : ''}. ${slot === 1 ? 'Step out of the room until the host calls you back in.' : 'Your answers go on this phone.'}</p>`;
+        if (slot >= 0 && v.phase === 'fm-intro') body = `<h1 class="gold">You're playing Fast Money!</h1><p>You're player ${slot + 1}${fm.players.length > 1 ? ' of 2' : ''}. ${slot === 1 ? (v.party ? 'Step out of the room until your phone calls you back in.' : 'Step out of the room until the host calls you back in.') : 'Your answers go on this phone.'}</p>`;
         else if (slot === 1 && v.phase === 'fm-play' && fm.p === 0) body = `<h1>Stay out of earshot!</h1><p>${esc(fm.names[0] || 'Player 1')} is answering now. You'll answer the same questions next.</p>`;
         else if (slot === 1 && v.phase === 'fm-reveal' && fm.p === 0 && fm.callBack) { body = `<h1 class="gold flash">Come back in!</h1><p>It's your turn for Fast Money. Tap when you're back in the room.</p><button class="btn" id="fmhere">I'm here!</button>`; if (!prev.startsWith('fm|fm-reveal') || !prev.endsWith('|1')) buzzMe([200, 80, 200, 80, 200]); }
         else if (slot === 1 && v.phase === 'fm-reveal' && fm.p === 0) body = `<h1>Stay out!</h1><p>${esc(fm.names[0] || 'Player 1')}'s answers are being shown now. Your phone will buzz when it's time to come back in.</p>`;
@@ -453,6 +479,28 @@ const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
         else body = `<div class="kick">Fast Money</div><h1>${esc(teamName(fm.team))} plays</h1><p>${(fm.names || []).filter(Boolean).map(esc).join(' and ') || 'The players are getting ready'}. Watch the TV!</p>`;
         m.innerHTML = body + scoreHtml();
         if ($('#fmhere')) $('#fmhere').onclick = () => { send({ t: 'act', a: 'fmhere' }); $('#fmhere').disabled = true; $('#fmhere').textContent = 'Starting…'; };
+        break;
+      }
+      case 'vote': {
+        const vt = v.vote, did = (vt.voted || []).includes(me.pid || pid) || votedLocal[vt.id];
+        if (!voteEnd[vt.id]) voteEnd[vt.id] = Date.now() + (vt.left || 10) * 1000;
+        m.innerHTML = did ? `<div class="kick">Vote</div><h1>Thanks!</h1><p>Waiting for the others to vote…</p>`
+          : `<div class="kick">${vt.kind === 'chal' ? 'Challenge' : 'Close call'}: you decide!</div>
+            <p style="margin:6px 0 0">${esc(vt.name)} said</p><h1 class="vt-said">“${esc(vt.text)}”</h1>
+            <p>Does it count as <b class="gold">${esc(vt.cand)}</b>?</p><div class="clock" id="vclk"></div>
+            <div class="vt-row"><button class="btn vt-yes" id="vy">✓ Yes, count it</button><button class="btn vt-no" id="vn">✕ No</button></div>
+            <p class="small">A tie counts it.</p>`;
+        if (!did) { buzzMe([60, 40, 60]); $('#vy').onclick = () => castVote(vt.id, 'y'); $('#vn').onclick = () => castVote(vt.id, 'n'); voteClock(vt.id); }
+        break;
+      }
+      case 'aud': {
+        let h = `<div class="kick">🍿 You're in the audience</div>`;
+        if (v.phase === 'setup' || !v.phase) h += `<h1 class="gold">Welcome, ${esc(me.name)}!</h1><p>Watch the TV. When there's a close call or a challenge, you'll vote right here.</p>`;
+        else if (v.phase === 'final') h += v.winner === -1 ? `<h1 class="gold">It's a tie!</h1>` : `<div class="kick">And the winner is</div><h1 class="gold">${esc(teamName(v.winner))}</h1>`;
+        else h += `<h1>${esc(v.label || 'Watch the TV')}</h1><p class="small">Vote when Buzz asks. Guess the #1 answer below for bragging rights.</p>`;
+        h += miniBoard(v);
+        m.innerHTML = h + (v.phase && v.phase !== 'setup' ? scoreHtml() : '') + (locked ? '' : '<button class="link" id="toTeam">Join a team instead</button>');
+        if ($('#toTeam')) $('#toTeam').onclick = () => { send({ t: 'join', team: 'auto', name: me.name }); };
         break;
       }
       default: { // watch
@@ -478,19 +526,97 @@ const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
         }
         else if (v.teamAns && v.teamAns.team === me.team && v.phase === 'round-end') h = `<div class="kick">${esc(v.label || '')}</div><h1>Round over</h1><p>Your team's steal answer: <b>“${esc(v.teamAns.text)}”</b> (from ${esc(v.teamAns.name)})</p>`;
         else h = `<div class="kick">${esc(v.label || '')}</div><h1>Watch the TV</h1>`;
-        m.innerHTML = h + scoreHtml() + rosterHtml(me.team) + (locked ? '<p class="small">🔒 Teams are locked for this game.</p>' : `<button class="link" id="leave">Change name or team</button>`);
+        if (v.vote) h += `<p class="small">📱 ${esc(teamName(v.vote.team))} is voting: does “${esc(v.vote.text)}” count?</p>`;
+        h += miniBoard(v);
+        m.innerHTML = h + scoreHtml() + rosterHtml(me.team) + (locked ? '<p class="small">🔒 Teams are locked for this game.</p>' : `<button class="link" id="leave">${v.party ? 'Change my name' : 'Change name or team'}</button>`);
         if ($('#leave')) $('#leave').onclick = () => { if (confirm('Leave this team? You can join again right away.')) { send({ t: 'leave' }); me = null; render(true); } };
       }
     }
+  }
+  /* ---------- Party Mode: votes, the remote players' board, and the VIP's controls ---------- */
+  const votedLocal = {}, voteEnd = {}; let voteT = 0;
+  function castVote(id, x) { votedLocal[id] = true; send({ t: 'act', a: 'vote', key: id, text: x }); buzzMe(25); render(true); }
+  function voteClock(id) {
+    clearInterval(voteT);
+    const up = () => { const el = $('#vclk'); if (!el) { clearInterval(voteT); return; } const s = Math.max(0, Math.ceil((voteEnd[id] - Date.now()) / 1000)); el.textContent = s; el.classList.toggle('low', s <= 3); };
+    up(); voteT = setInterval(up, 250);
+  }
+  function miniBoard(v) {
+    const b = v.board; if (!b) return '';
+    const rev = {}; b.rev.forEach(([i, t, p]) => { rev[i] = [t, p]; });
+    return `<div class="mb">${b.q ? `<div class="mbq">${esc(b.q)}</div>` : ''}<ol>${Array.from({ length: b.n }, (_, i) => `<li>${rev[i] ? `${esc(rev[i][0])} <b>${rev[i][1]}</b>` : '<span style="opacity:.45">— hidden —</span>'}</li>`).join('')}</ol>${b.strikes ? `<div class="x">${'✕ '.repeat(b.strikes)}</div>` : ''}</div>`;
+  }
+  let vipForm = '', vipMore = false;
+  function drawVip() {
+    const box = $('#vip'), v = view || {}, P = v.party, my = me ? (me.pid || pid) : null;
+    const isVip = !!(P && me && P.vip === my && me.team !== 2);
+    document.body.classList.toggle('has-vipbar', isVip && v.phase !== 'setup');
+    if (!isVip) {
+      const h = P && me && (v.phase === 'setup' || !v.phase) && P.vipName ? `<p class="vip-note">👑 <b>${esc(P.vipName)}</b> is the VIP and will start the game.</p>` : '';
+      if (box._h !== h) { box._h = h; box.innerHTML = h; box.className = ''; box.hidden = !h; vipForm = ''; }
+      return;
+    }
+    const others = players.filter(p => p.pid !== my && p.online && p.team !== 2);
+    const give = `<label>Hand the controls to <select id="vGive"><option value="">Keep them</option>${others.map(p => `<option value="${esc(p.pid)}">${esc(p.name)}</option>`).join('')}</select></label>`;
+    if ((v.phase === 'setup' || !v.phase) && P.set) {
+      const st = P.set, ae = document.activeElement;
+      const key = 'set|' + JSON.stringify(st) + '|' + players.map(p => p.pid + p.team + p.name + p.online).join(',');
+      if (key === vipForm || (ae && box.contains(ae) && (ae.tagName === 'INPUT' && ae.type === 'text'))) return;   // never redraw under the VIP's fingers
+      vipForm = key; box.className = ''; box.hidden = false;
+      const ed = st.eds.find(e => e[0] === st.ed) || st.eds[0];
+      const col = t => `<div><b style="color:${teamColor(t)}">${esc(teamName(t))}</b>${players.filter(p => p.team === t).map(p => `<div class="vip-pl"><span>${p.pid === my ? '👑 ' : ''}${esc(p.name)}${p.online ? '' : ' (offline)'}</span><button data-mv="${esc(p.pid)}">${t === 0 ? '→' : '←'}</button></div>`).join('') || '<div class="small">Nobody yet</div>'}</div>`;
+      box.innerHTML = `<div class="vip-card"><div class="vip-h">👑 You're the VIP</div><p class="small" style="margin:4px 0 0">Pick the game here, then press Start when everyone's in.</p>
+        <label>Edition <select id="vEd">${st.eds.map(e => `<option value="${esc(e[0])}" ${e[0] === st.ed ? 'selected' : ''}>${esc(e[1])}${e[2] ? ' (grown-ups)' : ''}</option>`).join('')}</select></label>
+        ${ed && ed[2] ? `<div class="seg"><button data-rt="pg13" class="${st.rating !== 'r' ? 'sel' : ''}">PG-13</button><button data-rt="r" class="${st.rating === 'r' ? 'sel' : ''}">R</button></div>` : ''}
+        <label>Family name <div class="row"><input type="text" id="vFam" maxlength="24" value="${esc(st.fam)}" placeholder="e.g. Stokes" autocapitalize="words"><button class="btn" id="vFamGo">Save</button></div></label>
+        <label>Rounds <select id="vRounds">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option ${n === st.rounds ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label class="tg"><input type="checkbox" id="vFm" ${st.fm ? 'checked' : ''}><span>Fast Money at the end</span></label>
+        <label class="tg"><input type="checkbox" id="vRemote" ${st.remote ? 'checked' : ''}><span>Some players are on a video call<small>Adds 10 seconds to every timer, keeps the join code on the TV, and shows the revealed answers on phones.</small></span></label>
+        <div class="vip-teams">${col(0)}${col(1)}</div>
+        ${give}
+        <button class="btn" id="vStart" ${st.canStart ? '' : 'disabled'} style="margin-top:14px">▶ Start the game</button>
+        ${st.canStart ? '' : '<p class="small">Waiting for at least one player on each team.</p>'}</div>`;
+      const set = (k, x) => send({ t: 'act', a: 'vipSet', key: k, text: String(x) });
+      $('#vEd').onchange = e => set('ed', e.target.value);
+      box.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => set('rating', b.dataset.rt));
+      const fam = () => { const x = $('#vFam').value.trim(); set('fam', x); $('#vFam').blur(); };
+      $('#vFamGo').onclick = fam; $('#vFam').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fam(); } });
+      $('#vRounds').onchange = e => set('rounds', e.target.value);
+      $('#vFm').onchange = e => set('fm', e.target.checked ? 1 : 0);
+      $('#vRemote').onchange = e => set('remote', e.target.checked ? 1 : 0);
+      box.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => send({ t: 'act', a: 'vipMove', text: b.dataset.mv }));
+      $('#vGive').onchange = e => { if (e.target.value && confirm('Hand the VIP controls to ' + e.target.selectedOptions[0].text + '?')) send({ t: 'act', a: 'vipGive', text: e.target.value }); else e.target.value = ''; };
+      $('#vStart').onclick = () => { send({ t: 'act', a: 'vipStart' }); buzzMe(30); };
+      return;
+    }
+    // during the game: a small control bar at the bottom
+    const fin = v.phase === 'final', key = `bar|${v.phase}|${P.paused}|${P.canSkip}|${P.fmWait}|${vipMore}|${others.map(p => p.pid).join()}`;
+    if (key === vipForm) return;
+    vipForm = key; box.className = 'bar'; box.hidden = false;
+    box.innerHTML = `<div class="vip-bar"><span class="crown">👑</span>
+      ${fin ? '<button class="gold" id="vNew">🔁 New game</button>' : P.paused ? '<button class="gold" id="vRes">▶ Resume</button>' : '<button id="vPause">⏸ Pause</button>'}
+      ${!fin && !P.paused && P.canSkip ? '<button id="vSkip">⏭ Skip turn</button>' : ''}
+      ${!fin && P.fmWait ? '<button class="gold" id="vFmGo">▶ Start Fast Money</button>' : ''}
+      <button class="more" id="vMore">${vipMore ? '✕' : '⋯'}</button></div>
+      ${vipMore ? `<div class="vip-more">${give}${fin ? '' : '<button class="btn ghost" id="vEnd">End this game</button>'}</div>` : ''}`;
+    const go = a => () => { send({ t: 'act', a }); buzzMe(25); };
+    if ($('#vNew')) $('#vNew').onclick = go('vipNew');
+    if ($('#vRes')) $('#vRes').onclick = go('vipResume');
+    if ($('#vPause')) $('#vPause').onclick = go('vipPause');
+    if ($('#vSkip')) $('#vSkip').onclick = go('vipSkip');
+    if ($('#vFmGo')) $('#vFmGo').onclick = go('vipFm');
+    $('#vMore').onclick = () => { vipMore = !vipMore; drawVip(); };
+    if ($('#vEnd')) $('#vEnd').onclick = () => { if (confirm('End this game for everyone and go back to the lobby?')) { vipMore = false; send({ t: 'act', a: 'vipNew' }); } };
+    if ($('#vGive')) $('#vGive').onchange = e => { if (e.target.value && confirm('Hand the VIP controls to ' + e.target.selectedOptions[0].text + '?')) { vipMore = false; send({ t: 'act', a: 'vipGive', text: e.target.value }); } else e.target.value = ''; };
   }
   /* side games while you wait (Buzz hosting): the waiting team gets a steal idea ready together, everyone else
      can guess the #1 answer. Drawn in its own box, so the main screen redrawing never eats what you're typing. */
   const sentGuess = {}; let sideForm = '';
   function drawSide(sc) {
     const box = $('#side'), v = view || {}, sd = v.side, my = me ? me.pid || pid : null;
-    const free = sc.s === 'watch' || (sc.s === 'faceoff' && !sc.up) || (sc.s === 'playpass' && !sc.mine);
+    const free = sc.s === 'watch' || sc.s === 'aud' || (sc.s === 'faceoff' && !sc.up) || (sc.s === 'playpass' && !sc.mine);
     let mode = '';
-    if (me && v.buzz && sd && free) mode = v.phase === 'play' && v.playing !== me.team ? 'idea' : v.phase !== 'steal' ? 'guess' : '';
+    if (me && v.buzz && sd && free) mode = me.team === 2 ? (v.phase !== 'steal' ? 'guess' : '') : v.phase === 'play' && v.playing !== me.team ? 'idea' : v.phase !== 'steal' ? 'guess' : '';
     if (!mode) { if (!box.hidden) { box.hidden = true; box.innerHTML = ''; sideForm = ''; } return; }
     const guessed = sentGuess[sd.key] || ((sd.guessed || []).includes(my) ? '…' : '');
     const form = `${sd.key}|${mode}|${guessed}`;
@@ -519,7 +645,7 @@ const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
       <p class="small" style="margin:-2px 0 0">Tap your avatar to make it dance on the TV!</p>
       <div class="kick" style="margin-top:6px">Tap to pick your avatar</div>
       <div class="avgrid">${l.map((a, i) => { const who = taken[i], mine = who && who.pid === pid; return `<button class="avt ${mine ? 'mine' : who ? 'taken' : ''}" data-i="${i}" ${who && !mine ? 'disabled' : ''}><span class="av" style="--avc:${a[1]}">${a[0]}</span>${who && !mine ? `<small>${esc(who.name)}</small>` : ''}</button>`; }).join('')}</div>
-      <button class="link" id="leave">Change name or team</button></div>`;
+      <button class="link" id="leave">${view && view.party ? 'Change my name' : 'Change name or team'}</button></div>`;
     m.querySelectorAll('.avt:not([disabled])').forEach(b => b.onclick = () => {
       const i = +b.dataset.i; if (me.av === i) return;
       me.av = i; const mine = players.find(p => p.pid === pid); if (mine) mine.av = i;
@@ -548,7 +674,7 @@ const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
     m.innerHTML = `<div class="fm-box"><div class="kick">Fast Money · Player ${fm.p + 1}</div>
       <div class="clock" id="clk"></div>
       <div class="fm-q">Question ${fm.cur + 1} of ${fm.n}</div>${fm.qtext ? `<div class="askq">${esc(fm.qtext)}</div>` : ''}
-      <p class="small ${dup ? 'err' : ''}">${dup ? 'Already said! Type a different answer.' : 'Listen to the host, then type your answer.'}</p>
+      <p class="small ${dup ? 'err' : ''}">${dup ? 'Already said! Type a different answer.' : v.buzz ? 'Read the question, then type your answer.' : 'Listen to the host, then type your answer.'}</p>
       <input id="fa" maxlength="40" placeholder="Your answer" autocomplete="off" autocapitalize="words" enterkeyhint="send" value="${esc(sentByQ[keyQ] || '')}">
       <button class="btn" id="fs">Send answer</button><p class="sst" id="fst"></p>${v.buzz ? '<button class="btn pass" id="fpass">Pass</button>' : ''}
       <div class="fm-sent">${Array.from({ length: fm.n }, (_, i) => `<span class="n">${i + 1}</span><span class="${i === fm.cur ? 'cur' : ''}">${esc(sentByQ[(v.gid || '') + ':' + fm.p + ':' + i] || (fm.answered && fm.answered[i] ? '✓' : ''))}</span>`).join('')}</div></div>`;

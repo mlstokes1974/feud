@@ -300,12 +300,18 @@ export class Room {
     if (a.role === 'phone') {
       const pid = a.pid;
       if (d.t === 'join') {
-        const name = clean(d.name), team = d.team === 1 ? 1 : 0;
+        const name = clean(d.name);
         if (!name) return;
         const banned = (await this.ctx.storage.get('banned')) || {};
         if (banned[pid]) { ws.send('{"t":"kicked"}'); return; }
         const players = (await this.ctx.storage.get('players')) || {};
         const prev = players[pid];
+        // team 0 or 1; 2 = audience (watches and votes); 'auto' = the team with fewer players (Party Mode)
+        let team = d.team === 1 ? 1 : d.team === 2 ? 2 : 0;
+        if (d.team === 'auto') {
+          if (prev && prev.team !== 2) team = prev.team;
+          else { const n = [0, 1].map(t => Object.entries(players).filter(([q, p]) => q !== pid && p.team === t).length); team = n[1] < n[0] ? 1 : 0; }
+        }
         // two "Grandma"s: the second is asked to add an initial
         const same = Object.entries(players).find(([q, p]) => q !== pid && p.name.trim().toLowerCase() === name.trim().toLowerCase());
         if (same) { ws.send(JSON.stringify({ t: 'dupName', name })); return; }
