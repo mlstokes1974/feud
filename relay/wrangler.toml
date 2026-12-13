@@ -2,9 +2,12 @@ name = "feud-relay"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
 workers_dev = true
-routes = [{ pattern = "gamefactories.net/feud*", zone_name = "gamefactories.net" }]
+routes = [
+  { pattern = "gamefactories.net/survey-party*", zone_name = "gamefactories.net" },
+  { pattern = "gamefactories.net/feud*", zone_name = "gamefactories.net" },   # old address: forwards to /survey-party
+]
 
-# the game pages: public/feud/... is served at /feud/... (gamefactories.net/feud and the workers.dev address)
+# the game pages: public/survey-party/... is served at /survey-party/... (gamefactories.net and the workers.dev address)
 [assets]
 directory = "./public"
 html_handling = "auto-trailing-slash"

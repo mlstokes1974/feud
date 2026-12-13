@@ -14,8 +14,8 @@
  *   host  -> TVs    : the board state and sound cues (only to TVs the host paired, with its TV key)
  * and keeps the room's player list (roster) so the TV and phones can show who has joined.
  *
- * The same worker serves the game pages (public/feud/…) at gamefactories.net/feud.
- * Every API path also works with a /feud prefix.
+ * The same worker serves the game pages (public/survey-party/…) at gamefactories.net/survey-party.
+ * Every API path also works with a /survey-party (or the old /feud) prefix; old /feud page links forward.
  */
 
 const CODE_RE = /^[A-Z]{4}$/;
@@ -24,13 +24,19 @@ const IDLE_MS = 24 * 60 * 60 * 1000; // rooms clean themselves up a day after th
 
 const TTS_MODEL = '@cf/deepgram/aura-2-en', TTS_VOICE = 'arcas';   // Buzz's voice (the robot effect is added on the TV)
 const TTS_DAY_LINES = 1500, TTS_DAY_CHARS = 150000;                 // per room per day, so a leaked key can't run up a bill
+const TTS_GLOBAL_DAY_CHARS = 40000;   // all rooms together, per day (about $1.20 a day at most on a paid plan)
+const TTS_IP_PER_MIN = 90;            // voice requests per minute from one network
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors() });
-    const path = url.pathname.replace(/^\/feud(?=\/|$)/, '') || '/';
-    if (path === '/' && url.pathname.startsWith('/feud')) return Response.redirect(url.origin + '/feud/', 301);
+    // the game lives at /survey-party (it was /feud before the rename: old links, QR codes and open pages keep working)
+    const pre = (url.pathname.match(/^\/(survey-party|feud)(?=\/|$)/) || [])[1];
+    const path = (pre ? url.pathname.slice(pre.length + 1) : url.pathname) || '/';
+    const isApi = /^\/(room|pair)\/|^\/(say|health)$/.test(path) || request.headers.get('Upgrade') === 'websocket' || request.method !== 'GET';
+    if (pre === 'feud' && !isApi) return Response.redirect(url.origin + '/survey-party' + (path === '/' ? '/' : path) + url.search, 301);
+    if (path === '/' && pre) return Response.redirect(url.origin + '/' + pre + '/', 301);
     if (path === '/' || path === '/health') {
       return json({ ok: true, app: 'feud-relay', version: 2 });
     }
@@ -73,10 +79,30 @@ export class Room {
       let d = {}; try { d = JSON.parse(await request.text()); } catch (e) { }
       const key = String(d.key || ''), [hostKey, tvKey] = await Promise.all([this.ctx.storage.get('hostKey'), this.ctx.storage.get('tvKey')]);
       if (!key || (key !== hostKey && key !== tvKey)) return json({ ok: false, error: 'not allowed' }, 403);
+      if (!this.sockets('host').length) return json({ ok: false, error: 'host offline' }, 403);   // only a game that's actually running
       const day = new Date().toISOString().slice(0, 10);
       let u = (await this.ctx.storage.get('tts')) || {}; if (u.day !== day) u = { day, lines: 0, chars: 0 };
       if (u.lines >= TTS_DAY_LINES || u.chars >= TTS_DAY_CHARS) return json({ ok: false, error: 'daily voice limit reached' }, 429);
       u.lines++; u.chars += Math.max(0, +d.chars || 0); await this.ctx.storage.put('tts', u);
+      return json({ ok: true });
+    }
+    if (url.pathname === '/tts-global') {
+      // one shared object for all rooms: a per-network rate limit (every request) and a daily character cap (new speech only)
+      let d = {}; try { d = JSON.parse(await request.text()); } catch (e) { }
+      const now = Date.now();
+      if (d.ip) {
+        this.ipHits = this.ipHits || new Map();
+        const h = this.ipHits.get(d.ip) || { n: 0, t: now }; if (now - h.t > 60000) { h.n = 0; h.t = now; }
+        h.n++; this.ipHits.set(d.ip, h);
+        if (this.ipHits.size > 5000) this.ipHits.clear();
+        if (h.n > TTS_IP_PER_MIN) return json({ ok: false, error: 'slow down' }, 429);
+      }
+      if (d.chars) {
+        const day = new Date().toISOString().slice(0, 10);
+        let g = (await this.ctx.storage.get('ttsGlobal')) || {}; if (g.day !== day) g = { day, chars: 0 };
+        if (g.chars + d.chars > TTS_GLOBAL_DAY_CHARS) return json({ ok: false, error: 'voice limit' }, 429);
+        g.chars += d.chars; await this.ctx.storage.put('ttsGlobal', g);
+      }
       return json({ ok: true });
     }
     if (url.pathname === '/pair/deliver') {
@@ -292,7 +318,7 @@ export class Room {
         const players = (await this.ctx.storage.get('players')) || {};
         const p = players[pid]; if (!p) return;
         // taps go straight to the game, stamped with the time the relay got them
-        this.toHost({ t: 'act', pid, name: p.name, team: p.team, a: String(d.a || ''), key: d.key, q: d.q, text: typeof d.text === 'string' ? d.text.slice(0, 60) : undefined, at: Date.now() });
+        this.toHost({ t: 'act', pid, name: p.name, team: p.team, a: String(d.a || ''), key: d.key, q: d.q, text: typeof d.text === 'string' ? d.text.slice(0, 60) : undefined, mid: typeof d.mid === 'string' ? d.mid.slice(0, 24) : undefined, at: Date.now() });
       }
     }
   }
@@ -329,6 +355,10 @@ async function say(request, env, ctx) {
   const room = String(d.room || '').toUpperCase();
   const text = String(d.text || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400);
   if (!CODE_RE.test(room) || !text) return json({ ok: false, error: 'bad request' }, 400);
+  const glob = env.ROOMS.get(env.ROOMS.idFromName('global:tts'));
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const rate = await glob.fetch(new Request('https://room/tts-global', { method: 'POST', body: JSON.stringify({ ip }) }));
+  if (!rate.ok) return new Response(rate.body, { status: rate.status, headers: { 'Content-Type': 'application/json', ...cors() } });
   const stub = env.ROOMS.get(env.ROOMS.idFromName(room));
   const auth = await stub.fetch(new Request('https://room/tts-auth', { method: 'POST', body: JSON.stringify({ key: d.key, chars: text.length }) }));
   if (!auth.ok) return new Response(auth.body, { status: auth.status, headers: { 'Content-Type': 'application/json', ...cors() } });
@@ -338,6 +368,8 @@ async function say(request, env, ctx) {
   const hit = await cache.match(cacheKey);
   if (hit) return new Response(hit.body, { headers: { 'Content-Type': 'audio/mpeg', 'X-Cache': 'hit', ...cors() } });
   if (!env.AI) return json({ ok: false, error: 'voice not set up' }, 503);
+  const cap = await glob.fetch(new Request('https://room/tts-global', { method: 'POST', body: JSON.stringify({ chars: text.length }) }));
+  if (!cap.ok) return new Response(cap.body, { status: cap.status, headers: { 'Content-Type': 'application/json', ...cors() } });
   let audio;
   try {
     const r = await env.AI.run(TTS_MODEL, { text, speaker: TTS_VOICE, encoding: 'mp3' }, { returnRawResponse: true });
