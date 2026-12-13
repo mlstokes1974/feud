@@ -711,6 +711,28 @@ kbd{font-family:'Inter',sans-serif;font-weight:800;font-size:.72em;padding:.12em
 .bd.is-fm .bz-bubble::before{left:calc(var(--u)*-1.6);right:auto;bottom:auto;top:calc(var(--u)*1.6);border:calc(var(--u)*1.2) solid transparent;border-right:calc(var(--u)*2) solid #fff;border-left:0}
 /* the typed answer sits over the middle of the board, below the question */
 .typed-bn{top:calc(var(--u)*44)}
+
+/* end-of-night awards on the final screen */
+.sp-awards{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*1.6);margin-top:calc(var(--u)*2.6);max-width:calc(var(--u)*150)}
+.sp-awards .aw{display:flex;flex-direction:column;align-items:center;min-width:calc(var(--u)*24);padding:calc(var(--u)*1) calc(var(--u)*1.8);border-radius:calc(var(--u)*1.6);background:rgba(10,20,60,.72);border:calc(var(--u)*.3) solid #ffd23f;animation:awIn .5s ease-out both}
+.sp-awards .aw:nth-child(2){animation-delay:.15s}.sp-awards .aw:nth-child(3){animation-delay:.3s}.sp-awards .aw:nth-child(4){animation-delay:.45s}.sp-awards .aw:nth-child(5){animation-delay:.6s}
+.sp-awards .aw-i{font-size:calc(var(--u)*4.2);line-height:1.1}
+.sp-awards .aw-t{font-family:'Inter',sans-serif;font-weight:800;font-size:calc(var(--u)*1.9);color:#ffd23f;text-transform:uppercase;letter-spacing:.04em}
+.sp-awards b{font-weight:400;font-size:calc(var(--u)*3.4);line-height:1.15;text-transform:uppercase}
+.sp-awards small{font-family:'Inter',sans-serif;font-weight:600;font-size:calc(var(--u)*1.7);color:#dbe6ff}
+@keyframes awIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+
+/* the host is playing too: hidden answers are blurred on the host screen; point at one for a moment to peek */
+body.host-plays .h-ans:not(.open) .t,body.host-plays .h-ans:not(.open) .p,body.host-plays .h-chal .btn.gold,body.host-plays .h-fix .btn{filter:blur(.42em);transition:filter .15s}
+body.host-plays .h-ans:not(.open):hover .t,body.host-plays .h-ans:not(.open):hover .p,body.host-plays .h-chal .btn.gold:hover,body.host-plays .h-fix .btn:hover{filter:none;transition-delay:.7s}
+/* with awards on the final screen, everything above them tightens up so the whole screen fits */
+.aw-flag{display:none}
+.aw-flag~.sp-kicker{font-size:calc(var(--u)*2.5)}
+.aw-flag~.sp-big{font-size:calc(var(--u)*8)}
+.aw-flag~.sp-scores{margin-top:calc(var(--u)*1)}
+.aw-flag~.sp-scores div{font-size:calc(var(--u)*3.1)}
+.aw-flag~.sp-scores b{font-size:calc(var(--u)*6.4)}
+.aw-flag~.sp-fm{margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*2.6)}
 </style></head>
 <body>
 <noscript>This game needs JavaScript turned on.</noscript>
@@ -3014,7 +3036,7 @@ var qrcode = function() {
 }));
 
 const ONLINE_BUILD = true;
-const BUILD_STAMP = '2026-12-13T09:48:36Z';
+const BUILD_STAMP = '2026-12-13T10:45:25Z';
 const DEFAULT_RELAY = 'survey-party.cyjs88ntqf.workers.dev';
 const PHONE_URL = 'https://gamefactories.net/survey-party/join/';
 const BUZZER_MP3 = 'SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//ugAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAmAABPlwANDRMTExoaICAgJycnLS00NDQ7OztBQUhISE5OVVVVW1tbYmJpaWlvb292dnx8fIODiYmJkJCQlpadnZ2kpKSqqrGxsbe3t76+xMTEy8vS0tLY2Njf3+Xl5ezs7PLy+fn5//8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJARRAAAAAAAAT5eOSy0PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//ugRAAAAzEkHQUYYAJmJIOgowwATMoXChgigAGnsyEDBIAAIYeDk2IBBBPTCBByZMmIw4GLgAAAAvCAAigYGBiMOBi4AAAALwgAIocDFpuBi4EABD6BEri3cHngAnAAzD/jvgO///////////q3R/AB8BweO6PwAHwDA8d0fgAPgODx3R/BH4OjkMPBybEAggnphAg5MmTEYcDFwAAAAXhAARQMDAxGHAxcAAAAF4QAEUOBi03AxcCAAh9AiVxbuDzwATgAZh/x3wHf//////////1bo/gA+A4PHdH4AD4BgeO6PwAHwHB47o/gj8HR8WCmxBBSZJAeUXAdPfO33IRRaT4cU7EOhiL+xFuQXMKqVv7BwpyEiwiqJb/+RnIyI4kgkdf/54fdjnOKEESB66CIkIon//sc6o09CN1ONEhARFRdxMTOJE////92V2///+ooKuRRPFhEFYhAxslg/qLgrED+Lx0p/9olDMPP/FFdEHkNLf/0k9pY9aLr//oUV0ShZRyaL////pVpQ4fZziN1////vi904u5iKOE5jwNKJhv////+neYrfhK8yUFTmFVOuS7Yj//NCca//wmLParzzzzzzzzzzzxDAxRJUxgxbsFpAUkNmjM0TBJoHBFGTNozJk02zNW0xF6HALRrRkY2BGdIaFaVAKNAUTobmJBb/oYr0gd2JKCQ//uiZCSABpJX1k5rYABH0HjQwJQAFbWJWrmKAAEkJ2W3GtAAsxsTBTMXJZCIDsztKfyDF6o0mJBSGkmk3hwOYEBtWkipl7Lsg7/9/2ryQuWqdqslkslVNJ/fyTXXbcuSyb/ZO/7V1SyeTSR/H+ZFf+nv/JIo/j+e/////Jvf5/f/39ZDJ/ikX///38/38////+SyeSSV/ZL/yWSfe/73///e/5P/v////yb//3+lrR1RLp1ur7V3fs5mJxg/b4+w5XplsTs39770wACbj9tMnu3t70vjf3Vdt9e24IIHrfRa26fdvSe+vH9veuv///5Fyf//+wz1DyTpt0gUKMKedIEsTeQSuWAsJJOuy0voKBObbgA2GEBBcDSDBJAMSkAyYQMEjGjIhisMECgwwURQZIsQ4QMGl4TuCAQAUIjpFyBuS2MiWJZAKTj8Owd5wWkQVLuWJFsisuHBBQSYToOo8cEFh0niK8sDJZa5FBkPlv/xvjIEUIoWpbIoMhLw6i6XZ0unf/jJlgihbIpIoRQtFgtSKlgsyxlv///kU/8i3LBFiLAAUQCi6ijYbMAAAAAAECTVBrfQ9vq1V0lfZD9b9N2X/o3pV6/+qSiC2zULsA8EmUVScF1E5Hs6X/////Wyb/1nwDcMXX84T2L1spThAASjTTYCiUU0gAkwhjZ0KgKlNvMteo20+nLpDf/7oGQPgAUnS1huZkAAScnJncC0ABQpY1tZiYABU7DmEwrQAJYKCSQxXYxwsmAAQXsJYWcAYYBdhZGGqRNQuqPngKAASANBDVAfoXxby9HWHWFuDFQZkAMxaguAOkQhikdo6peCx0LPiTny5czMBB4yi6JdKJqXI55+XCLhggskXGQIqRcc4vF4vl7IgX5fPHThZlktFn5/+WywRQt+Wh+IQf5C/ywW/+MgAAAAAABuPwAAAAAAAAKv////dK1D1PU63/9Tf/ygt1IJhbxKhyJISYQEW5TCvKJTRHGQ2//+Woft9QkCYWN+smoq/laJU7//8MZQAAZAQBANEM20UM6QVkpeu+WhbKglAgFGnAXbRAQ7S4YhouqHtB4gBQgKXDBgi4YFG/D4CCCxiaCChfKrCJAezFoUiLERcslsgINg4AswauJclYgoLAp4i5FHfnDwtJCFcsi6E+BdYQPaLiIMkN7jHFuJ0FsE7i5BbhOh08Sh8ukrP/8slgtS3y1nP4ipCD//H4fyFFzfxc4/EL/IX//5CAAAAAAADUBkd////+hsv/5E8icqK8dIzDpBSB1hEDP8IgikYDHDcIowpEx0BS4AFsI4RA6cIkZgbRWWD3KvAN4Iw6/8RgdP+RZF/yLI////////8dGRAADQABhRBFBqoFFdXK2VAgNFNA4OaogRXeW6ALaEQP/7omQQAAUyUtdOYoAAVCtJpMA0ABRBKWG5mYABOKmlUwEwADZy8ANF4CjYsCxgJCg2UAEZBskQUE4EMOCzRzhzYfkFtwABhYIoRcAALFdLRFAFDQm0hxEjouctEVlgVY/FrOl06LMFCC4yFx+IQXPLJFi0FwouiIkRl86LjHMLx88fPnS6WyLFksFgs5eIiQ0+fOHSGf+WP5eHPHMPH5dzpzz357O/zvPngAAAAABQAP/t///In/+KnkcVg3yLGHBOQDDBOA2xVIhGDaDZDbIsjcjiuRBXIwbQGCGwCckUVxXFYjciEeMKK3hskYj+RBWLSz///Hr//xhSN//IlpbVZBCjACA0G0UgwADIRCGWAzSyom3gUv2TJmS0oyhPMJo4gy6QX9YerKGwDXAB6AOQOuOSMUQXJcD2AigNxDuEFx1rHeTAXAl4hgZGC3LoDqD1g7IzMvnQtFKTmSx2InWXH8fxc0fyKDGjIDJFnZBiLpxFcfiFH8XIP2IqLkFzlsZMi0tFks5z8sEWLRa5ZLBYLUin//kILnj9IQf4/j+QgAAAAAAAlv//el1K6udHX5350vi5whQAW0dh+O0TsF8gwty7jKF8dJ8ZgukTFyjpLh8fxBUXX8+cH8/xdF8fh3jtnsfh3f//5e////zx1aXFEKkIGEqqgHTDGXUU/TgAkxSEcQ6c4mqQRAz/+6BkDgAFGU9WzmZgAEoMSPnAtAAUrTVlmYeAAVKypjcC0AAEFzEFGzJihaUPVCzwGhAN4ANpAOTQwUWRjhkQ9QUAAVUcwNXDcFAkWA9MLgfuFnwviO4QlEAQJuDYwCqjnDmwvufOF8/E7The46hBYd0i5F5YIoQ84Oo/Lwtwup0dY7Thczx49GNIvLJFyKjIkVkV+RcsfyzLJa8skUlmWf5alv/GRLHLPIrEgAgpBIAAAABLdX79X29v1b/Vs6ravVq/6r1L/9/1fTdZL+4xxliXF5LWoOMHcTz6Nf/Wl/6m//tvo/1HjRVV/6heEbmP////9VjaMRACiiBUNV336tiMj9Cl3ALqPSuQsqoEwQvHtsKXwhAxNty/oeLiziSCaHmqOWisQ4eCPTkMthuGZCVoigBWyPhdEwh6HubzBbT8Vz2pYTndxIER/2Q61fv9ievdQIL8yGR2yOESjIyJ19ZtT0ZtvFru8CIzw70x8/D74xusKNaeA8Y5/e99/V/r53qnebk/xfMK1LzvImgfDyj9vlt/ggAw+MAIBAAokbEsbYAAAAAA8gev/V3p9+r737/Vr7LX76v////1GA5h6Eun44hqEDJxslyXGWJU9v/////5oh/9SxgCCj/8ihLhaBKA559Aly+mX////80qiZJAAAhQJZjABRZQZAVMCrsoLQK3G1irWzL/+6JkDQAFEVBXbmKAAFFMSV3FNAAT0VVluPeAAUEu44c0cAB8MIC4ErVkhTLTHFyTmAzq4WMUmQQB4oLHgCQQqiWIUN8H8NVCEwnYpEBHMAzBMZsXYhMHUH8+F+gMUHAoGAwIAMVFkUCHYLnBgoAoLkoNzLZZoSgWg1eLGUpFRSKiiRbUWCBEGLgzYzZ88ePC5Z0XKLoTsfy78hsihaLf5e/x1fPHZz/8s/8vAAAAAAADCCwAAAAAAAFCcRgpAwFP////dkW+v/szdP//////9QOceowxLI8KwNoyL/wog3Txmr/////+5IDhDkjxJowowtZdSflTmzf/OGJq1JBBAACYREiRCRkNhpBiAML4R56LOaYpB9luGOT8P8MOODBRSEDvAhgjQEsXw/wP6LVRe1aoUvOwHQOwI4iIEimAATfFSBOBMCWKiR4FWMVeeyH8sx83eRlBiDvP3CrW9b3hvnjnvv38m/r1gvVRisesN/O8eT/yqvvfK+/8r2uImP/+/n/kePpvK/lU08s3/l/trOv/n7/ln8//f+XbgAASmCZ6IRB6TJIJNakjHvd8b//1v96fSV+W//vPZvlRXfeXG/iMJi5n///5YBQiAKIjX+n/7+v/67/Zv4mQflvlvKFWKFS2V+v2f///+wlVjjZTJA9sY6ahlLgbIhiT1REuvElNXTp1Ggg3wzFX//ugZA8ABSRKWm5jAABNpej0zMwAFD1nXbz3gAEclGR3pzABARFAT+LRaTZAo1a4jSuEpS4oOg1hMNZksl0plyqSEmMNcS/dDWs0hWfRb7l5M+KZ3s3JuS65//dpecjctuOW1+Ma/O7nZuf//EqZw6W/cpn8id3LX/rL/uf///y2mvSynuymXPx//l3/3rHXcO8//x+mm+27FPj3CxsGgmtgo/+bBB4QE7awAQAAAAAQi3YEFREG0koDcGeT5/j5f//////66Xo384LJ5uDf+TIWgEXLhOWgD+D7jjLeAYMCxxHBCCwFP//Pl/Z9n//5n+///d//+nZIgAQAAAAAnHxUlmEeAzChFQoTXFJSJTkuKA8CBto5gVYADEXFODYOgvp3x0WuXBgnW56PUhhJp9uMkDUL2MkfjqMq3sTHvTV/5NTTTTeeNFmVyigIc+eqFhgQoVGq2Xs0KFtqjTRbz3iTfXvu1NZ1r2///9PncjzWolMa1T31jd/qn387pr4pqlNZ36UpaJXz5rW8WWNEtHh1Bb5ccCBQBh8AAEAOyQAAADVBDwD+oDDMDO0XOaoqZ//16q1ev9HXo/6QoYIPgMWCEALDAKuIwAkoLZDoHCN0fI7R4J0ZkgqKjhkbGwU/xSqwAAAAAq0oolK2oyi6DCxgJvx5t5iZZDFVSBkeHBGuVz3AXKNOmYGn//uiZBQGBV9W1MsvRjA+xMkpZE9eF4lXUXWMgAj9GSe6kFAA0hu5687TOYlMu84b4zz93GeSN4UZx5IUUEiguYuQYw/wtQ3UUmWJRx5maXsri1YewrRHTBU/iUkzPZItjTFO5hPRSLtWS2hxXKC4q/KOVFmiAC1WhqFaZDWW6vidFGaziMKw7Mjw7KPrSklkqvQYwdjEIpWVlVr6WS2PCANrP/iUYHA6AD4EAAJKaUQBgAM7lItSbzz/i5P86Npf/6MIDuRK2XekUDGISeh57J1Zh7dPma0156GVHP2xn9j0Nd/91jzUIAAYmXPf1JAaAgeTjFTMgAyFDB7YhAQAT7CBDohxpU0NFA5Uxh02hQwFl60mEQKylrMCOrBr7T0DvqvtlqPpfESMN0oHPpOuMkcwIt2hLcRpkrwjcps83hTV5bLpiPSKf3Akra/DKv27Ncdtxn0oX/vwfepJfbfSQW4q/tNcfDsNxZ5JJZ+gqbtxCKVMae/hv/q5f/catWxKLM72//Lurmt913LHeNbv48/Pv01a/nYx33m+Yf/7xrOxAB4AACALIAgAAcuwCrPxIxJvn9jbORxAjX/CAo+Jgg4yovZ7HT//QwoRnuRf4wdaqCYorms1mcBkAt1n6iYRNIfVribbYITYCBVh0kZUMgZQy6jER2kJUOOgERVZ25iw6KjOIdLcrHcMZv/7oGQUAAWNWlnuYmAAT8VZQMnQABOpMWm5l4ABPykplw5wAIUgBr0LWVBzBDCLk+GIRziLDIDJlJMigxgyxskwIgmg55kQIQQJxFBh0kyRVR0giLVlw4LQXAxWITkMLpcHOH4iTG5ubkUIoJqN4istDHjJkMIbOnRco/DsGbHPL5cL5fLhcLhw5njy0SKlJJlLIqzMm+80NDyf+fLpKHC8dl46XVr2/nv/57nC8JpCyGFkQeaEZeF2f/DoAEgA6UGNcDRIoGjRYMR/hETCK8DJEsDJEoMaeDGuDGsTQTUMViawGBf4GTJgwkDCQRJhEmESULIw84WQB5w8wWR7ba7SkaMEVNuvXbbYAOEKqrAGQYyIISNRkxSDcIOFFRQuKr4KkM+CCE5S5J2AqgB+HOIsB+Uw3SlFrDomFihIdXZ3j8joQoTF2xJ4XIL4X7J5ha3dtYNOFB7dPtWnckTpeP6OGGRnlVrVK9WcWhNqNseCrlnmUioP79hYlczP1NPP//I+mm/8sk3///eqWTz+b//9Vz//yfvJnz97JqICAJIULCAsM40iaNhfF3lPCxhpxotNcVMosNeLUlBoVFxgmc0wXnGqcdpYVA8WhzgvE4OWMntFRrOaac8w4wTP9pYv8rt///y3////lcaqWEVAukaIAABBYcbTgciKAFyoEVLwF4BmOUHOEyIAdf/7omQPgAWmZdfWPmAAQ4uaQMKUABDxOV+894AA5xKod4JQAphEOAT0UBmMDcwY8VED7kAbYsAswioN4h+FzDcC64asFzl0dQxDpNBaoLRSmMiGJw08QmHQJ0HeXgxSDY6QhdOBxpLnp9B0GFBjJpIkVFmpIpouRQjCqog5F02yK1lGkUiu15ZLZ46RMiH0WO0upNI0U1ai4cLnLh88fLh1T/bjvLh4iBdL547InPnjkuf+c//y4f/+eCuHR0L8M//GDf4wb/wBAGGAB/jR4UAEKgHCsKDQAhoAfhYb+AIA////wwLAMAAsNhQb/8cHBo/jR40Z////jP+N7+TzJBQAJAAAKkwSKQbYYj8UT1NjrKJHCOHa6KN8eJZqoCUFnPuZ4hqnkev5n7yR5O+eTzznaUJ4mS/UyrUzQ/eSzSf//Gd7zen7x++fPWl4/eP3kssnnkfyS+d4/klneP9Y/+K+u76z////jP1/e9t4+77/tr//H1/f6+PXzEqRfbSOjQHrSlI8AoAAbbEAAAExGc1//pvsRvTya/7a8pbSOZTIYwRAEIsCYSwZdUDSMjUIj3EWIgVFf/1lbv/+JQVBWtEiCAAAAD3EMYDVcr9dKGiZDjJqKNQeyOItAchykmyAxdoUOl6HUP5NHi9eq1h7E1PZXr9jVrIUQ4gUpwluPFWK5FsbPK8mkmm/8zz/+6BkJgbUJDdXYw8UYDrH6TMVJeAQkMFblPwAAPmR4sKjIADvJu7fyyMCsfsCseP37948gAIGBgcFHgMfB1XnWgtwxWtp5BYzY2yxYqJqiwFM1NFM4QcfEB53Sa5AAAAuYy6E////nZf7/9OxjBaBMAG6dhvKgie2MDVxCT0UqGfUspfK1jGMhn/0NoYJAqAhL2fjTKjy7ACACbRFhpkyBm4HCLsf4s4pyjJQ0iMk+GCDaAplomsyFJMZPlp0Cu1TP/cicVporTSWnvP/Ar/Imopo0LzvOw7USpvu/fu/f+/9PSU33qa78liNJ8G3qemk934rTX71+5936X/u371+9VjwVW6K5UVDhkJo3G6TQVeSCa03dwhkRDoQaCwgFSH3c0LhGAAAFAbGiF1//f9fV/V1HdegrWK+ASAS4FHCmDrGANtMn3Bf3/u76f1dvySbGU+Lf3d3m81IVQAAABHiwZMxoTFMuFGQIRoNO9N68DBRqXJy7hllAiSmYFmXLhAE0Ko1dQzQgSsTg5pAweGaZkYnS5WIXwBQOKwkYSASGhkIBjgDMFAv0AwMEwNE/gwHGDikY9EwMB5g8TA0TGrAcWAcY8B4NByjCjJhYUJjhgLTHTHMmGkSGJgsFLuQq9RlRMsCZAIYPByYqnankxDAgEU8mIp2p0Fgup2YWAqAdAMomokWAcgHQCL/+6BkV4AJAmLRlmuAADMiyu3BKACdRYlVuZ0AAPMfqEMi0ACfTFU96n1OlPITWytmbI2UtMBAW/vyd/X+kr/yR/3Icj3I//ciDv9Ca2VdvtkbOhNdb/oPoP+gjVGziM0EYjPxiNxtncactFWDnJcn3Jg5yoMcqiovoPo6P/of//9yIO/4O/3I////9y3Kg33KVVchVVNEgIDWtZSNIgIBANAAkDIBOtPox+iO18nPpbvwYDvWu0B1uiDCLnfKBgl/Oe//TOc+vXCSBSYRLQBCABAanEcikgLhtLMo9djCgw8FAINGISmOACA4Q0ylMTWMMYwLmGZMCOAZpkaECb0mNGgUMFgbrmiRmDNGjBGiNGjNob/TodgSEcpuq7SsLdg2B0tDFih4u/qZ7+uqCQD50EbMSJRzg+np71PfuFo2/pvbspsjcX6+n/71K5cGwe5SsbkQcyqAaamgJs9LGf+i+N0b+NWkjJH8f5/H/kkmf6SyT/+SSdkj+SZ///38k1G+D5UdH9B/0Xsqg+luX/u/S0t27S/fp///p77kwZBn/////////S3f+9//////T3/+9eIeOZEXhgUWEikIzIgeCM/8tLQ2AixwewkQv/hav9M2oSzKvjETHmNYcBf//F8Xovf//i9//5aPaPQslstVjQoq0gLAOEXnMYsDBCQBhjgYFPZCcIqkA4//+6JkDQAFcEbVBmdAAEPGW63FtQCVEYFruYeAATQf58MacAANJYFGKBxQxIAYs3QCgEHqJhtMuxyEUorJl2u0OigdvpICEQamaU/pIYEQtHZK5p2MYcNp8P0GRcVpl36anp7zdV3RanilNSIB1N4rcdqnpr7lfSXHZgWJNPdyKXnLf+mpaamiVLADTr1PS01N/35L8Yop+j//+e+h7/6/VNTU127c/6a5TX/u3OgWFVqOnip7/+KKNwuAwAdoj+QTEAgAAANzbB81NODdYGQHJj+GBl+LgKcJSXDAjjuHaeMei2j3+RRhvbleVFvq84XZ47/L3/y8e5Qa5iNttZIAZGCUroc1rdbhWAGhDlGMTkIDANgamIUGgb4mgiPAQSBRCZ0UHwVY4y20Doihpn6TthmemWlUPnY0efdal1cMR22oxGTW6tUHVcl8PpVqh7KqTLfof2Xvn/e3zd+hEFUKv9DEMVD2T5/2o4r+PNTSrmm//Uio72aST+TzL6rVD//9V/9/PN+q/PJ5v5P5J/LPPP5P5/5P5pZ/+880/////////nlKxGZVgnRX4wJZ9fGAejH5cbf/jMZ4nE/iYHwPAeg8GAUGIPgf8HgxB+MjImAWDQeAwBHicHoPeMg8GBgqHjcoVKZYbFyod8H4mGBj5VUpptIADXICFpFKJxaDqVKVXlU4aUOUGyNY//ugZAyABXJa2W5iYAA9SXohwBwAlt1/XbmZgAEBsyYTAtACS+rI2HQ8m+myWQupLB8REgGFi8AMKGMQxVH4AcgW/Bl0QUPDuMCZGZBQRXIOIQBjBEojGCahYkFixJFSHBDgYwPC4ykOckkYqSJopEGNDIxNxxliznXaWDZcyLxiWs0MyfIkdPzgyx+kXfy6fJw+06cLk6XC7+kvV8hR2F8YgueO/Lh2fl6dy8cL3//FBjeLctlgtfoAgA/////m+f7yg2G8plShcacBpUsCoRDYIo2Gw3K/Ll+IQG5T8uNP5UsEX//wHgPD//Kf/QCCGh9LLQ02syBAgAAlEgpAMksyOsOMhUVnQKBS1OE1fybLZVEy1CTgcAj3LEl1gzAODwh+AXPEVAJ0BegXIIKLGOaRZwGLjNB5hzCQD4gxIlI8LFS2McGIQChhiIWEg63GIXjs6F6RB5cLhfL6y4XCLEjXPzg7x3CdS8Xh3ilyyWJakXqpFIgxFiCSy5FywWSEH4dhcO/lL8b2RYtSzIuOZnz3O6jqNa/iSDvHMPDnjKDqLshCXa99v///NIEygAAAAAAQbHp+z8f6vfP91atJvWj6PfnS9Pf+fLxfO//nf+DT///Ehxh//jC/+DSALn/////+XzpcL504dOnp3n1ksAA0KEsDgsCAIFoxRVgCE2Qby+QkwAboNQBx//uiZA4ABYthV24+QABESUnkxKgAFZFLVhmdAAEQHijDGNAALwXxWAawcRdUyH+BxIACEiMQCfA3mBEQ7B1Bv4tQ6SXIeXhvlkiwBdEUIqHcFmqLYYYNuBvUABSEOBl8TaRZ8gZFypcXCoiw3y2RRBEti4CAEHyyRYi8ajEXKZIyLEEIqW2KpB0G6nvUYtzJKXEPl88XD3P0TZRxe61OREvHjp/Pnjx84uX9vMlVMv/7oIqT/y+X5wuAAAABgAAAI+CAufPQmHhc6fOnwRFw52SVlY+ikG+DZ47iN4J+UHnin5bHgh//+PCxceFv///g3CgUikG3///+KBG/g2tlLBky0tsYEAITQCC2ql6JQFALMmNs1QGgIrM1HYw6jR2UWAqYxhNDyQtybdpkbTkTlatJ1lF2jUFJPRR5/YaUpjrICzIQKcGGaBiTjz/0CI6dDrayjk1JUJjgLqw1jDyx5PDcabii42iP0do//8Y1QRvXaH6Jt13UMMNmbaGY1lOw7n9DMRv+f////R/n3f/35mTTUco90MY3+P9y//5z//DXO7////oP/czQLF69dJQmNfIkiRbkSMCI39SyMRpHGHx1yMR8RsdcjDCf8rKuPQSrxm+IxGeM8Z49JbKpYfPc6f+M46f8jEUj/gno6DMqol1wWhbGHnaugLAJhEKn2gEQDjQ0aLFDkPsBm//7oGQOAAUXTdYGZyAATGbaEMe0ABaxfWn5mQAI8hSn5xpwAFTAwI4wn2fpkjQ7iRsGMOasudy4wqd9wMLB8ZIUgKnG1SEBAFCcOQWr3raYXqO8YJQf9Dfi8Xv3LsalcBQfGL/xiio2CPxepbt+LfeilL9JEJPEZbcvUUYor+sv///8M87G8N5ZbjFF8Y///+9///mv/n3r/d/vW8t/TU1P/38hMesqJUfFGv3v/6HoYSJDkN6HNKHtH/5HEcRhhSIMPjDEYYcYWRow0jfL4xx3eRvi9EkF8rCUGGI4wwbJGGF4w0iF4vy4O0dxG8ikaMIR/I53/GHRWRFRSECs1QApRLLbrtvtjYMFaQ3SBhFDcQSx9YQzDTBAZaiy0hlTDhUwYgpYNVidwOjAKYArwMMDBYmoyAxgBREVLRdHSBCAsCgRckhOSiiMaGNAGBDeiRSYToXJch7JFSrWXc8Q0iOey4ezhDS6RE5Ony6eLhfnS+X50vHS4XSHDnIrLq1/OTvLhcOnS6Xj+fOl4+XThez5dny+X/PHORKXjp0ul4+cIbYyPru/+6DN/89DpAACAQAwAAAAAnKc6dhvRIX7f5Ub4gqLQ7lv/U/zOhmIBCA4B/Dog4Dg6CoEhsX//hByRkMbfl2U5FDEBKr/QgB/t2C4DtJXuwWkDAGcafMUDCKpJ9pBJ6hZZcQvwP/7omQQAAVQZFauYkAAUCy58MEcABXlPWG5jAABDawoOwpwAJEF1YAoECGEJQIuOYQQSkRYrCdAurHQmNgREZBJEc0F6FwCzgbcD3BXBCg2CumQIQRZJQNjYyZXKipWQKhByUKabECI0iqlEUZZXIIOeuychpDjhDhzTpET5czhcLh6dL5fnZ2Xy6Xi9Lufz2cLh45nz/OHz5dPEROHOcy+fPcv5wuf/89//y//nxuPAY///////KFOUAv5YsWKly5QCOUyoES40jfy2NBoULjQCw3GoFMsNi5b/lMr5Ubl/Kg0v/l41jWWKjYuNo1LY3Lf/////jQvL8bl8qXLFFBEgAVuI1SEsqJ2yQRJCVGHFiSIReYuqztNRNZd0oBMFV1L5ExsGPB0YJedKqJmoKVKKMYfNdidLov62BSlMAATmXMZ3D+vW2TARWCBP/NQ00tt4xI/LgstitNdgaJRakuU33exigotY8lVnkRufciMV+XxT/sVP/LU1M0X3Pu033PuRKi+ijf///c+9///3rsUi8lpYr9+SXb0UpYvJqf/+79PrL62Wevq9Dez5MAAAAAAAAAC6oAAAAAANm/////Q7p7/LeNPgRLjbL/5TjckPCWD0WlS8p+NflRr8rwKf4Ff8vL8p///807Rzc05qHS9oAEA8AABQAECMcIioqV/mqSlCWgPTTeONOn/+6BkDQAFdlVX1mJgAD3HyZTAtAARuN1dnPwACP2foxeC0AAn0tIHEiAJQwVr4AkgORgwaGMR0BygYhC9oXvGcIccHLG6WCKCeAvSDY2cLAjsOgHLH8ihOhdhF52RQ6RWXRnx38vnS4OeM6QpEZdIacL548Rcnxc4uQnJoyjpPl5FFRkbLJsmS8ThYJyREvEQOHZeIgdVb0jI6cLhzz5UTk+cNEM3UeLp0uz/nuXj35cLx6dL/OH8VAAAAAAAHwf////+lUrr/qS/8e2l1Jf8epOHsp+//9YOEK4jjnKEe1YgIW4cySvH8Q49iAUGtIKavut/vdFfSQSAAAAlwQzhZQryaoMOQlaMGITsyBc4hey8J4XiAwElGBISV3NdeaMw9GpTPXal2kq3qSXRSRvYqZDgHDUOa00eajMxS6xt9wt3rdTtqt//rHGrZuxuYq0n7n+dr5b/+f9/f7tWLdy/c3ner85Ut4WK8Mz/ppg4wqp7sjDnyKkvFETpD9I3O////7b1gBwB/5+b/rSq/qRUur/Wpf/9nb//+v//VMSRHKBCgSYiRoCSkkFVJYmDDHnJI2SdZiXR4KuBqItRF////6CfUqiAQAAACAS5ypSa4DaRBcTNuTsWc2jwfoJTEEOcCmEaBiEGxYWjlQQkQJ8umZsRhwvuYF0sLIufGUE6k4IeLjIeO8iRkeP/+6JkIwAEhz/X7T4gAkTm6TqgiAAfbYtHOa0AALoTqUcAUADHjykVKrWbn0HSUmtGbKPk0ZInUTRI+az6WzVrUZIGLpKSZcyomMxak/sm6DLM059+dVIgvh+ZZ32XdjsPaw6Pd8JSZGk6P//47x4AGByAAAAf/4v/t/227J/3Or9CHOLc7kZwAQqBAAROAAAAQm7K5+QZyCFOd7iRYNDZcH4QkFBA5IE5AB4noQXgNiGu9bwAAAJAAAAGGKmcgoeIQZqmSsAQvg4y6E5KAy8grQhQa5AwgNmqLDMy6Ey6Ext41Yw+ZY0AEKPzLtTMCzSCl2BFRFUxg0aBGNGhBv0VBgsquqrBow0PkARXVgMCBMuXCIIUAuX7lmBQlb5FaDoPMaBCoFWNy3L/4Ng0IMKNqNf4QBMAXCFsGqwORBwQD9WP4Pg6DvcsYAKwqrBUCNA0VQqAg6D4Pg1WByPcty4N//gz4Ng1yFYnJU5g2D3JVUVg/1VIO////k8k//k3/JoO9yIN+DoNg+DXKclk/tWf9/n8f//kvwd//8Hf/////uR/////////uR/wZ7kfB4IAX////6p1TlJ4J/Y53D4e33ZQEA+DAgeUhsPmT4R8Poh97f8Mf8GnKP+GCjjlRYBJIA1QAhAAIABSSCiZhAwxD0HgCEvcXJZOiosK3FYUhOS8YZkXnAzh8DEi//ugZBaABiJh125mgAA6KIpewBQAFwlnZ7mZgAEIoSXTANAACDBc2AgCHRAasACEAHRBq8LXBOANjwhCJ1IsJ5CzoGAJIkPFZEempFhZ4dYCgcYwMFCghkg94lGTRD1iPVSNE3THKIlTL8i5Nl4xLojIRyOEiySaywSpLE+RQqLLhjJlZqRU2HNdE3J2jmR80PMh7KLaPWxQIkOcfIcQ6Xj84Xi+dPnS7nuel4unvnDpw+cOTv///z8u5wAAAAAAAAAwJAAAAAAD/9f1X/o3V+oljx/4cGeNDvG/4fHldyhEFCQ0Z//820jrH8O8b+KggKVrKuJbPxZykTQpa6NVut2y0LQCxDlDMMQRMSRBR5kEgkhSxH8xTUI1NguVATKAGMAEnAImCgRZZBwtPFKHQy6LUGKhO46Rc8cwZASUrKGMAg0i6ZJCcwy8Ow8ILi5wgMXyJF+FjoZfE7idLuSxaIOWyJSIl06edk1kXIucJafImfkNL54+cHOIkS56dP5fPTx+XDhw6XS7P5eL3L5/yJn544cL5+Xz5ePl04e50hxelwuF+fzxcz//8vHc4AAAAABYML/Wtdfayv78e5b5E/I4rhvkQVIwgJ0CdEQNmAlyIG4R8i8iZHkcVATsNz+RpE4rkWRiJ5FkX/xhpHIhEYaV9DCdENFqnAWKzQCELrLlWFVKkA/7pAUi//ugZA0ABM9LVgZjIABKJPj5wNAAF9mTZbmJAAEJoaOTAyAAymHnBAbBij4GNkHzxfh8GmQ580+OSCMBOOmyQqiszo2lOcYI08nV3Hy4jEJyj90Wm4b3zU9JZ6Z5G5/es4doX9jM12He0GpijjOfOay1Oax+amYzzu4zrL//6P85z//WG+Y9//+ax1+OP/+//DDHDDn/+8/mQ2cQJh380Xc/1CwAAAAFKwAAAAGf//t/6tN+bHj1bW5Zfkwt1ykK8AM9AcHAUCkyRUN9AwrwBg4TZpDKgAxwFCpezVHYj/6fH5q2y37rPtX9Wn+5zs4iyqiE2UbUCUI22pbWWBZMBF9qILtQDqtfN/gxZpKu+jhu8KGLkidxCQT0LEB4QnEYhFCyVSUIsAVYnUXTlcWYQQuxIhiojVFxBaILkFsL5EC4Gqh2kIeOAowXUHiIaFMghilSIsorFxI4Tg5hZHGdJ9ybIubrzHl4+dnCIDnoqKhvby6eL57OnSWLw5hEjxwuHSJlyXzpf/U2/XkRGbLhKF0iZDy8RAiRLc8f/85LvL3+OeeOFwlBmDp6eOl8AAAAAAAIj//f3/1V1PbSXt6jtqvsMwAWobUYGU6HJD0j9/2/f3W6Dd/v/32vq9R95bTFdzHW2PR+un9W3/97f/1Uqs5Gm4AGUk+6gKTUlVbUelQQaWjo0fVE4wIh//uiZA0ABXNh2W5iQAA6J4kBwNAAl3lNYbmcAADnHqRXA0ADInSiAagXEqqpg+iAUTcGrgsQDsiziDB5yVOiPyJEIV0VJyZAGkhRcwsAyBw1Dig/oHmgtIgsWBXh6DG49F5YYkE5HzpKmyZwZZkHSKBUGwROuZJOS0vHC6cLxBCKGJuU0kEklmKuXS4Xc/Onj60X6CnRS3qdq6KzFHIYSpeOHj+eL9atu3509zpe86XT549/86XT89wAB//5//t/3+3+1TIL9X//WoaSbaAhABmkANyQ5+oL9gHKgAkofEn/ipk5b4yxfNDvT7/3/2avT36ZaU2oAUoQUkCkpXX/QE3RZp0zMBLAJg5F6CIBnDODALCyYCKS5f8usCkCsUiyELcKTk1mWl0HJXdSwf6bTrutDL4l5Gi62rMW+uxZQ5KxTVT7kXKds9LFL3o2o5QDS3JjUN0ENRn+zczP0Fy/8BKZQbIpJQ0e5HRfcprskprynlcxqMvk67qUNC66n6Kj+g+kuxG7///ujQUFB//Qxi//3f////g1WH/////+D/9yvg2DYPg6DoM/6P6P6IAAHAAD//5////6ra7f3///3JEMTAMGBm8sB+AYlGdIJwubAfLANRAhEl9BP8cBm6Hws6KQHPMzQ9WTRTJlUQBGRhLyFCt2FwTNCaIpyVBBeZe3i7lhy30naWDBO//7oGQRgAXGXVp+YkAAQAdpCcDIABZJg2u5iQABDp6j0wLQAMvkEBZWy4SiTIAghcMWyfFEIoTgCNFJCmi2CdyJksGqBdhYyVUgtqIDRzw64gCAXYyQjQtEXDhAxRbS6XBzSVOzzctOXMujKksqqXC4S5Dj54vTxNIazhZLRUaV3UXJePHT5cn5fIgOafnTx9aP+01TdNBBnLx0ukNPF48S5dIae2V/SU1lv/nzh8lSHksRIvHzxzmXpAABAgSgAAAAA//8j/a/9v+lQ/b+r/9vlMNWg38MjiucPIDYkD3A6Pl4XKRM0W38ixdQ+szqvT0o0o/v//RPK6bIpN4CbfE86kmnU7bbW7iRJxp82W5UyjCz1mJzBQtMJSTdBDUJI6sUKKCDpBjwHeJ8E7i1CCwXVi2EsBvgNwhZ0gxZGoIXcuCuDODmjqBvYGwonUXY/S8LMIoyDClBCUdsunHODVIsTJqmm5cLiTyifRHNMy6UC4bImidSluU0mW5Mmh86cPZ6cNEGZrvRWXdTKLxel04dOzx07L52f8+enzxeOy9nTpdnTxz/89nP/l2dAAAAAAABS/r///r99XfXehrX961//+pckRJgqxv/vsoul4+j7RyGlVmVAZZGj8PcMp0Z/3Js+33rp6WbnufZ/+n//LWwkAgAAAAFOVDgJERISxSi2E+MUes7SmJWkf/7omQNAJQjQNdvPeACRkfIwuDQABEVZ2e09YAZExxmNoKwAinNkXcpwFwXABYCCFsIhILKw3xVpvu7h5asM6nZ0uF2dxekIYVSrm/ubHu9tf6xE+vncfM8sKsGLGhxYT+Z3j6p/T6zuPEn1usKmP9bru+5sfWP//83ve/mxF5F0PC/6OABH+AGbVd//mALAAH+Bv//9/b2/t9f6veuv0GT//9BOmR7j6AwzcCz8LRgxWkKDIuXycLgQAwAqwBocLFw9cR2OeLkIoRQihOFxAEPZ/p81YkiwAQASUnU+EqCSEbE3H4EZLmSQbCcQQ7CZl2YUyuSHE5QMQ+k0fTFZQtPnG02aQeeQg0EwTNh3nC1GtzH/UXHTWS6nqHB3qD8TCWkWvOIwucVcybp8n0kH36FfVP2Pa6pv//mp2QtO3ZVx1fMU9jmTD32w6x73e64dFuWV2vXJzzUkl4jIXUAAkkAH/////+rm/mL+uNsdc/8zH8ve9M0We44/hkV0VjrSOb3v/9h9ipPevLIcThoB2IggVzRVEvKSFNRC0OP////LhjABQCQAASiqrpSgIhAQVFIE/65qEg9TgJ6cqPJzSwYGHUZVwBrDABSAAEcAUOEJguoJ0CwQNnBvwzw4hmxSo0xcYZfEDC41jOgQAgZQCLkH0EwYBQMLIxAM3RNzAZo6kkJREHoalLJMWf/+6BkNIAF9WFWTmKAAEFnqe7BHAAZKYVjuYoAAP6m6BMUUACbEWOF4TyTR2ZnERQY+hcA0z50h455Ey6cOnjh0c0aBhNz1M6Xi4RM4eLh0ic7nsvEOJY+eImXPIgXSJnjpfPF+Xz45penP547/P5fP57+el3Of/Pc8AAAAAAAAABISAAAAAANA4L////0enzv19PSCoAZeCpYtKyhQsNMGg2XjfGxWUKgAFQUKDcFJQt5fyg2KDUajX+WjdSrVYdyRxLRkbjkckbsIwQ6DVxppqC6SS4h5c23GMCwQMQ1vnBE0YwMDA66BlSoBoYLHhBYi0LSgJGgygNAIoMYwizA0CgRADJjFBuYICrOjcAxIQCocZAZMtDHhbwM+S5uodyjGiREukNHNIaXSyVy0VhYyCGtZ1bF6XpwQWFzCdz2XhchCF8vHOXp07+Qg7xcg7s4XR3nDpw6enD5dOHTp2cOnjudIcXCIEPLxeLhfLpfnjmdl45Oz5z/8uF48Xzp8uHP5w7nQQGAAAAAgC0C+Pi+3//+H8Ffj+P/jaVXdQQYN8dDmM4/4yOjY2PDseP43x48PfjPhz//+/sbWPjuP//+okCC2i4AiCACmAASAEGC6qhmYmSHB5oIkBp00AAgkEaBFSLU7k0BYwQ/w6IBSDT5C8wbfAKEigQHQwNCMDUg8gucPqLAMUAKiAD/+6JkIwAGWmPV7maAAECsmr/BFAAYoYNXuZmAAQgh6bMK0AANC4QcwbwWqAUEF44H+FBjTDkgKlQcaFwicyITooxzJQB4IVU+cL5dLwswUMJtLx47L5wlSWPDODPHxYhYiKkXFjFcFgLp4/OkRPCAImkXILkH8XJPkQOfkVLHyzivkVlgiwrouhQcUGN3435fn578BgcP4foJUJWH6SFi5x+z3/////43gUAAAAAAAI/IAACAAAEiBccDX///9cNcqW7ev/Rkf/x+1kT//OPqn////0vZkc6sfP9p5CHzkX////+P/GB8OR9DSRJJLbIDKBBZcOxETVTabbKVTGcoJ0WBggESglNlg0WpmIixJUlSCwA6UFkYNtQI8FsBHgEAwWAI0GPBbAYFDKAsMG4y2XyJglMA7o3ESWBsOUBkwzwLpAiwOwW8+XAy8AwUUkOovgFYFyi3kKcOSwUiKHSHzgZDE7iALO5ZFnpjvJc/PnIICC0CdxBQQUD9xckiZ05ni1LJb8tEVjGDcyKDfFAHC4cIhnjp+Qn+QhCRcguX4uYfy/PHC5PZf//8sf//PgAAAAAcQgQAAYYADBwVHj///5WAUPy09/+TDzt/7rUks/OS4dOHOf23x7yz84fPHS8XpycL04X/+X5786dl4/l8vWRAROQQwCIJs5KlROMnm1wtTQTOe0dVZ7X6//ugZA0ABVlh2E5iYABDhmnQw7QAFnl/X7mZgAEGJ6m7CnAAKiZXMzMaAfMDIALhQ5ECoQbEAoYUkIBCxi4xzw24jS0gSgYiDApsXB+EAikURPIoILfR5J4vJnTh7EFhcwtJy7rH5iaPTFZFDp1yiTAypEUkrnSwUyXIhPl88cQJlA2KR2cL5LERPHDpdLya/15xtdSiSKZWKrFFB0ndSl6/OH5w/zmdnjhdLx85///8vF8uzgcDQUBgnE62lC//+c/P//8S7/j1kTjMWjACfjBhNBgIaQdpEDQArjOI0DpB2EUNQO7xGJFB0DoRxGQdQOkSwCZA7gdNlAQAABUJBQiCJaUjki7EIoHMyVIxNxz06NLJgNdjiNqqUcPxYiA0wLsAa2APELVjIpiUBzAupKZBg9cixFyoILhs4xsuj+AdZIihVEEQxOV6cG2xeHcRIvCCY55XadJY6XiHl0unC8LoXKXdRwnzc8OZOHjpfIqWcskVUfLny4cLxcy+Xz8vl3nTpKH8uc6fl08XMuHjxfL45p0ljpdPF3OF4uFw8Xy+f5zL//+Xj54u//PmJAAAAAAAAbm/AYQAgCBg9AJvR///+iaef+W8b9W+G/iDLxoUjcuNyhTiDy3lrHGIaTmGK+vuZM/M/2/+ULFpXy6sgAAAAAA9EpNsjaiMbTUoVE4wpcnZfYlNM2bo//uiZA4GFCIvVmdjAAA45go64pQAkFzbWYw9MsEJJSbMwB1YykmkSzU2MiEt0F1NF2wO5Fz4GpIHpqS/cuUsDwBSpjIdE8U74Ogf6S/TXPufS3fu3b9z733rv3vv37v0lLdu3r13nf5/83+fZ3EKA8M1gFh70BYBhND4AJsHJDwTyIRNJmegcbYkN4DQAAJVgAAAAjIZdGd///z2+/3/7F7KV8pXZjHKcjHScwIhbTGd2sjhEkiIRYX+1aJsUYLhlgGZv4vqSAI7KB4qUyx0wVhllqJwOlCjJEmU07F4uu+DnRVvdMMGrertW+No56+Va/JIvKhUKVWKxWNQJ0dxwG4catN52rVY1d13P7ugSc9G5A53QokCJ6bkSYslbXjU/fn24viteXGXkdyR2R0DtC7oPk9+LgeKANqHA84Dk16ZgWITfJ20EAaBAAgoD0smtd/e8uNxoV9//1Nv/Ky+WG2NZYGFywEiwEI1LlY2Lyhf8a40KFysrxvK5QCgFBoXL8tlZbKDblf/jWrgAAAD0zq4t4sC8rHBjnpdpLUS0oJWu5KoQdkZkgKDpEWgaJUjB/g2joI3GH5oqGj99Y3B1A+hcIQiYMn1GHJ9mr7vxQ0H0Pcmgcmm5Am4jOfnDwoOnDpw6cDgrjQXjAgQKBggEDGBcABggEcDBDgv7mRjlK5mu7aLZWXZSsyqrP/7oGRABlRKTlXDCRaQQedpyjwNOBEA/1mU+YABDx2mDoTQAWjiq/lmETdSZGBADAeQAAA6CeiTEuf+uK/x0HUQcZXo//3//T5wuF8uiOB1nxGBiHR1HQZAyzn/+dOjOXhkHT+ePCNl48XxmnTxxNRBADTgsUPEbCNk5HoEUJUEAD6TRPSBvx7BJh7gEmErALKDUAFhDGiNRkB1DtLh8d5FyKlqWy0WRkiLEVCzojICwxjTwucXOcH4dh46X+ukkWWRoNP5dLxdLp+cOF06ePf506fP9Bfd6CC0Fa+ukk6LJObEnNNLGMJCERDzrGh06/epmMIOK/QHSAQMaCm//+kjzgjQyv3//X/+rnQJiFVEgFRCqATIFqEbLgVIYpcLh0uy8fnv+XQqQOgYh0YpcL06I0MqXi9l08Xcd2RmRDZYEzG0pNsECY8aAoEM6KzQmkONB0qMDCywwAg6NxmX/MKQzMjMzozP5wTkKgyqRNoQzGgNDJkJhZmCgYxIDMCCmSKkQzVOOlRoZkOBRiQGZ2lB2B6Gg4RGprTIWQtUk0lNaCzCwJkLJZKY2JAoWTIkjIVSv+yZqipPZEqZ/jAxMeFh4lZK/nshZK/qGyG3+yH5KWAJkT+NXaom2qZq7/yR/n+f75LJvk3/J/k7/P8/rJZPJ2RMjBAE/j+yd/5L8lf1/H/k3yb5NJpL///7omRngAfXX9EGb2AANceJ7cAcAOFJjU+5zQABZabj5xrQAOyaTskZK/0lf2SP4/z+yf2rNUk//////////////7/P9Jv+SyT/kn///JZKAAAAAAALaJQAACAAAB//02a6LPO+l9DHrypcvqIgkg+40KFfziZ3lSv4Shk8mnjwQjyfiMyt3iaSJDKADQqCSSSSCRYE5jyDGAACZXDpYKpuqIBdQhjacoxWITLZMMMoIxUNTAAqUaGBoYrGhiFDm6NGKVGKNDyQ9L4/RsCmRGYLAseTv6qcy5YwBcIAJuxssBywajb4hc2YAbGgQNMMNBXJdpmTCBfrsNCXVUVgg6DDTrHzdWM0SifoBVGUAoOOwe5DkQdB7kPj9AzsEgGdqrQf/weipBsHQdBsHwbB0GKqwepw5UGorKq+5aKkHQf//BnwdBjkf8Hf8Ge5KqsHe5SqqqkGOVBsGwd///+5DlwY5cGfBjkfB0Gqq+qso18GuVBrkwbB3//////////wf//8Hf////7lfB/wY5fwbBwAAAAjVAAAAAHgT5Z///1eJJrupmHRTs136JQ8SsLRWViTC4FqlnlY949wlC0e/qJss9awAAOPUJcCYAPEe4lIuev/x6hL397//6/lY9wtYSke49dv+r93+hVuNLVEj6uTdAGE63SbaWM3jaar+PM0N+VVlquOiozNJdX/+6BkEIAFvWXZ7mJAAEDpqcDGtAAWHUtdmYyAAQyhKbspIAAodBTCBBYRoBioGxKAfIA3YGRBcwJwFnhiULWBcY55dLwnkLIRQIzwekDCJ8VoK0G+IIi4SJz4WSg2DRPQ5MQUIhNGSZNyDl9BFiBIF5nUxfNy+Xz8vlyTRqZG5NGLOp6abl0ul07nDpcOHThd8uHy4XC5l8vnzp/Oy9npdOF46e53LhyePfz2XP/OnS6cOnS5/5zPfOTg9stCMW+///Qy2dLx7nuWfl3y54w5fy0rHp8InFwXYDx/hHCJwiQjRcF8XRfF4EWEb/C0/4uBaP////nSIHLF6eSSaCQAqIAygRl3wzBk2kJURohOhJS/b1KszHLdOSICpfqOlxkVjdmLgrNWIXFXubTYKCLlLsWO46sMVsv9KVgRKC3HWZ0sRuKpqmERZcVs0RiLOH8nKf2TtNhmgyoOTs24UPcu0+4bf/G3cp8rcSpeXJTejUvpLGFfKxKqu/oY1n8zGf/XJmMT/52P///t2U6///4jSv7Evpaa/9Leuc5v////6ek+7//9z/uXf+5f/VAgAAAAAA4jmEwAAAAAEV4MEy3///zgX0x1ZcBkfXP/SIaSPLxztNE0FIH5+dnudOY6S4fOT58+fzk8dnfnv///57nFjzbjYAbgJRkZUkkkgkaQBAQ02ythsMXoB13/+6BkDQAFbmBZbmHgAESIKVDDzAAU7TFvuYeACS0fpYcBQAKyK9WYl4ocp0uUGNUsmgMYxwRoBGV6HkLIQoA5lwX4TMho9d04dBqMzEEuBtx1eRpFDHV8eJhNRJ/osMyP87xV+ZVoY39Oqzt14kB41HRNH/eRIj6SXztEioORDFQh6HtP/ePJn//8n/71SvH883//eTd48mf/yTST/+SX/zTeV49nmmmfz////////yeX/////+WcFcGf//8sFvJfiDuQn/j8P3H78fh+wxUDYghMQiAZiGKeFgwZAAE8QCIUSslyUgjmIRR/4KOE0IT5CCV/5K//8sEBLBZ2222mAuoBzic222222fYEkhxeL7CEAJA3oCORYYmg9Ek1iybr06CUfQKYTcl/jGU+sHseZMEyrVbnEiE+ZPoX7LsvImqE2hN5EnXHrdELTb/jEJPMLj9R1Y5KyN6Rr0P6DWEpUJcG1YtFqrzrvmM2sSHKLT34t81gumei3A1R/H7W9/18vYWJ/84x/4c9HbzWM793s1ILsoASliCv//LpABgz/x8BNFMAAf/////WYcwJDL4JDQFIQWajmHSWBsAAwI0WeXxBEiYoMNwQ0gpwvVwoDE6DljjKI558NyH6hZ0LAA2SNYkf+e/nRwlsny9zo5RKtNugFuFlyAJKJeq0WykfWkjPTjUSOgHbG8z/+6JkDYAFhmFZbmJgAECpel/AHAASBV9hvPeACSCf5/eAcAIwIAiVUvVUAxsiHTEdiPyqWwPLQxsK0FqGyQg8uDihoIn4+SY6SLsahhECpDUY0QiAKYJ0HMqiOw+panQDjCAoj86TFzAqDMFPURZJ0C8iRQfBZMiTIYRAjBzGOmJ4yWjIoO7HWWxZCK3T/bbrFiFfFcGKRSWBdlsvny4Snnzp111X2y+XC+Xzk8fLkvz5cP57///8/nwAAAAAAAAAMDGUAAAQCYAP//t+jfP9PKMx56nUelrPPB4cJwdikXqcccqaHGo8wihj9T/805UfoLHM/6t/weEyGraTIAAAAUueDKF1LmIaggLCDQIgDiQ0vZyk3YXZeCfsoqS0KlnbWKjHp+8xEtF3CdRJWMiyAJRnbLKhjt/fX//rmn9PEvTMLT2NFnixq4mriLau9fXxq9JbVxauNzXpelJdV1///SlMwW3Nocams/WPB3fFKfdNe/t8Xpa+N6znW9Z1nGfnOoOgVIHBX4u9QAAAADbQAAAf6onMTqlM//ano5xhEuRJDolCSNiJpdSZEfME6CYfFArHBWJhWUEQVjQQioSRcDgXiWNBuOFWc1yX/8eEYXFBrdAAAAAAAAXPxORkl8DuSCGlS9HWfJeUCvrRVEqFrCWBIgIYLEvJgIUbc94TdGc8uOax37KjXEbh//ugZBwABFlhV2nmF6BBptl9AKx8EZVxb7WFgBEPFSOmgzAAKkYfqqc3pkHJBf4pbE1d23DzfdNVq/u8Z4Cgq/fNmm8o++hl793FTa6QSM9Nj3d3497HgpbmkSKgpBK2Mf/tlpLacwygJF4kSJc0b//nT9/9QESAAAB/voAAAHe106aNb+n/19EMAwdEYkZHRKMjKta1rWta6cmJJEkmnvNMkkmkkGokgREUEScSicuXatWmL36xEFNWmmgUQWknPKBgSd6cK12WNXgGHlbHTbxazMYhDbsrGBKHkMhtEZU0XHaamjjkNZDU221y5IH8kHDMm0+D9XZqk+E1Gtizrr9E6TUGlFnULzjm7IivbEqJxNNieGw9vDf//trpUexlrMfVtc6eKc2rtrka+Lthm10oPZxMTH46QRh5BKLptElB6BBD8rcPdcIARIpeZ6n1feh1++h//aplmZAwDQh7AloggBB4VsCiAvuGqwugJ7IcLnG0RUd9RfOM8+sc7//E/If+/x3/+p3MqmwAAFUV3mtNIECgKFIVmMQZkqYZk0mMjJtC0aY0iUEaYggUlNAJDWgowskMzaDJhbMgkE4SkRJbGJYodLSAGQIjDBWCzGQKMShkDBcDDJCaYKBaBTZQIWzNIyKwWYKBRiQMFZAMMBkCjIxKxAInQsSwwWFgCJipiGJxOomgEUZU//uiZEAACJJh0BZvgAAzBjmLwLQAEUTDW/2HgAkkGyU3mtAASM6Do0iADDgBMAAAwCAF3rsLTITV2gQF+u8tO2cDBRdiE9d/lgF+2QwwC12tnQmoTgIC0JzZF3ruXcu9d/lpmyegU2ZNlCd6BabBaVs3///7ZP/2yf67V2NnbP7ZGzLtLSqd+p7/////U8p71P/6Y/+p/1O/U+p0mMmN/+p16n///////////////////////U6AIAAAAwHAACA8L///rb/T//nfKvhwBfAqxLJJFgex5m5owWQjyCy7//6ZmbkmS5/y5/qhBAhEAAAAAAXqIII1pHlShv2gvhB6DzP3yZ1EWgQE1RZoPU0g1ZHn+mz/6b75+9d/9XK7pnmkR6aB790hJoIUhLU77V55fJ5/P/5fP5Xjp9K9knlknfP3k8v/kkneTzebE96UaCoon/0CJfHBqxoMimGl1lLfUi73I9EOC5wmlEiQUsaEN////9HgAAAAWlAAAATM+GkeX///+u//f2/+XRhRhh3jyHaXC8XTx8unD3/jCl4ZAl47g4AuYaQJACyC+RAqIyhkBchhhLwpxjjDkUvT1fAAAAC4gmQDI/F3lboujchkWRBBS9Jf1nLVospUgCABS5KlrOX0oaFyVyxZwqaLXqeliLiuE/zzSRwwElxC3xboMEbqGcylNL/5e9e/+f/7oGQnAfQzT1DDDz4wOYa40DRYfhARny8MGPrA9KUjgPOUeX98pnz7+WRVL076WVDVK+fSPv/5O9e+Z7LMW5UsVlhsVlv/jUajUIRsNi42/l8v/8ajYbDYv/55QHIPR6e/Of/wUAGw/xw//gA38aBcB/jf/311P88T4qlkz+yV4FfCgQhKXqAFUrIVTLqaquVdLOYrSuCIAJE1TtLRTNCaygvlE4aWGUNYql9GqBuruF8iUAkICHHil7m+XbFHapbj/UtL9NTUtNTP7St2LjP/cibvROK016kpqWmuVL681VVczOMOFCxutUzL/z//3FaAQwFuQ2/KuWdOanNbXqTZzmmL48rOue1fNO767fX//////8JiwdSucVb+4p//hYHBio4WZeMMLfU2Gl6KUz2N6fs38KOxY24+NUMPcAUCnVlO71uOvb56f6KVxduRePPYlwUGSABQH7V5MUl6m8BoKr9XbCpxTFVrjP8Si6TRKCorxFUQQpXQRFIShCEqOGCSnAugKoCQlA6CK4eR1ElYuKxahm+vI4c5LbZZzucLx8vnTqiSPnTpw8cnM7zh1EvF49NDvl2d5+f56fnTx09/Lpe/PzxkfPTyzrnjp0589z/////WuenWONhSg93zDxqz48ZCX74ICUTi7iK3RwwZ+sZ/D/Gjg6HccM8OjMb9wqitGzRiMV1////7omRbAJRBZ0ZDLGtwQ6nosDxFHg9FoRkMmbHBISli4PMIuBv743/jf/fr4/x9X4sqnt2rOUSS07wAZqwA5HgU0pU0qX15uX2p3Ubl77yX+RiB43I58gICHRsiHogQRg04hByGru2ZrvWr5jjdhEzu1PMYnhSByGfUsjIX0mlu770vL6alNRc5V3QMzLai1bu77916C36R5KtIvscWyR9WtR9n/1U7f+++taa1m6Zu4WRl1CuUUcMxs7lhb8qIaQCWLjmW2XwLVny9yGUy0K2rnShmAH0SAdcEOAClHFgxJw8A+BeFxvg7v4/grfG4D/+n//vb9AXaj/xS1qpMQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqoAAkAgCph4SJqRKgrLZbWfZ2X9jMTRkAMBIGx7AShKEoSic8lJQlE579ZWu2/Vq1lbXGVq2rLvWarwCAgICFNxm1oUvVVUKJBKparGZc9mZqzH+pKzHqql/SjAQEyqWzM3GZmZqrMzGzM3qqqv0vPY/2ONVWH//+qqWd9mYCFBQF/6wQwFPBQQVEIZaqnt36rM2v/VVV/+MzMx1jqqoUSdrDWSzpVwldwagqWPL5HO6wVBX/9//9YKup/9VUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVX/+6Bkao/0EmfDwwwa8DkjWJkYIwAAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
@@ -4124,7 +4146,7 @@ function createBoard(root, opts = {}) {
   }
 
   // ---------- timer ----------
-  function timerLeft(t) { if (!t) return 0; return t.endsAt ? Math.max(0, (t.endsAt - Date.now()) / 1000) : t.remain; }
+  function timerLeft(t) { if (!t) return 0; return t.endsAt ? Math.max(0, (t.endsAt - now()) / 1000) : t.remain; }
   function drawTimer() {
     raf = null; const t = timerState, el = $('.timer');
     if (!t) { el.classList.remove('on'); return; }
@@ -4195,7 +4217,7 @@ function createBoard(root, opts = {}) {
       // players pop in one by one under their team (same timing as the host's pop sounds); cached so re-renders don't restart it
       if (lineupCache.at !== s.titleAt || lineupCache.n !== JSON.stringify(lu)) {
         const order = []; for (let i = 0; i < Math.max(lu[0].length, lu[1].length); i++) [0, 1].forEach(t => { if (lu[t][i]) order.push([t, i]); });
-        const delay = {}; order.forEach(([t, i], k) => { delay[t + ':' + i] = Math.max(0, (s.titleAt + 11400 + k * 320 - Date.now()) / 1000); });
+        const delay = {}; order.forEach(([t, i], k) => { delay[t + ':' + i] = Math.max(0, (s.titleAt + 11400 + k * 320 - now()) / 1000); });
         // big avatar tiles with the name underneath, one line per team, sized to fit the column (about 60 units wide)
         const most = Math.max(lu[0].length, lu[1].length, 1), avs = Math.max(3.2, Math.min(9, 60 / (most * 1.35)));
         const col = t => `<div class="lu c${t}"><div class="lu-t">${esc(s.teams[t].name)}</div><div class="lu-n" style="--avs:calc(var(--u)*${avs.toFixed(2)})">${lu[t].map((n, i) => `<span class="lu-p ptile" style="animation-delay:${delay[t + ':' + i].toFixed(2)}s">${avatarHtml(s.ed, n.av, '', true)}<small>${esc(n.n || n)}</small></span>`).join('')}</div></div>`;
@@ -4218,11 +4240,11 @@ function createBoard(root, opts = {}) {
       <div class="sp-sub">${fm.players === 1 ? 'One player' : 'Two players'} · 5 questions · ${fm.players === 1 ? '20 seconds' : '20 and 25 seconds'} · score ${fm.goal || 200} points to win!</div>`; }
     if (s.phase === 'final') {
       const tie = a.score === b.score, w = a.score > b.score ? 0 : 1;
-      return `<div class="sp-kicker">${tie ? 'What a finish' : 'And the winner is'}</div>
+      return `${s.awards && s.awards.length ? '<i class="aw-flag"></i>' : ''}<div class="sp-kicker">${tie ? 'What a finish' : 'And the winner is'}</div>
       <div class="sp-big ${tie ? 'gold' : 'c' + w}">${tie ? "It's a tie!" : esc(s.teams[w].name)}</div>
       <div class="sp-scores"><div><span class="c0">${esc(a.name)}</span><b>${a.score}</b></div><div><span class="c1">${esc(b.name)}</span><b>${b.score}</b></div></div>
       ${s.fm && s.fm.won !== null && s.fm.won !== undefined ? `<div class="sp-fm ${s.fm.won ? 'won' : ''}">${s.fm.won ? `★ ${esc(s.teams[s.fm.team].name)} won Fast Money with ${s.fm.total} points! ★` : `Fast Money: ${s.fm.total} of ${s.fm.goal} points — so close!`}</div>` : ''}
-      <div class="sp-sub">${esc(edById(s.ed).bye)}</div>`;
+      ${s.awards && s.awards.length ? `<div class="sp-awards">${s.awards.map(w => `<div class="aw"><span class="aw-i">${w.icon}</span><span class="aw-t">${esc(w.title)}</span><b>${esc(w.n)}</b><small>${esc(w.why)}</small></div>`).join('')}</div>` : `<div class="sp-sub">${esc(edById(s.ed).bye)}</div>`}`;
     }
     return '';
   }
@@ -4352,7 +4374,7 @@ function createBoard(root, opts = {}) {
     el.dataset.mood = b.mood || 'happy';
     if (key === buzzKey) return;
     buzzKey = key; clearTimeout(buzzT);
-    const left = (b.until || 0) - Date.now();
+    const left = (b.until || 0) - now();
     if (b.text && left > -1500) {
       el.querySelector('.bz-bubble').textContent = b.text;
       el.classList.add('up', 'talking');
@@ -4364,7 +4386,7 @@ function createBoard(root, opts = {}) {
   let typedKey = '', typedT = null;
   function renderTyped(s) {
     const el = $('.typed-bn'); if (!el) return;
-    const t = s.typed, show = t && s.buzzOn && ['faceoff', 'play', 'steal', 'playpass', 'round-end'].includes(s.phase) && Date.now() - (t.at || 0) < 9000;
+    const t = s.typed, show = t && s.buzzOn && ['faceoff', 'play', 'steal', 'playpass', 'round-end'].includes(s.phase) && now() - (t.at || 0) < 9000;
     if (!show) { el.hidden = true; typedKey = ''; return; }
     const k = t.id + '|' + (t.verdict === undefined ? '' : t.verdict);
     if (k === typedKey) return; typedKey = k;
@@ -4376,7 +4398,11 @@ function createBoard(root, opts = {}) {
     typedT = setTimeout(() => { el.hidden = true; }, t.verdict === undefined ? 8000 : 3200);
   }
   function buzzDone(s) { const el = $('.buzz-host'); if (el && s && s.buzz && s.buzz.done) { clearTimeout(buzzT); el.classList.remove('talking'); buzzT = setTimeout(() => el.classList.remove('up'), 1400); } }
-  function render(s) {
+  /* a smart TV's own clock can be seconds off: line timers up with the host computer's clock, which every update carries */
+  let skew = 0;
+  function now() { return Date.now() + skew; }
+  function render(s, hostNow) {
+    if (hostNow) { const k = hostNow - Date.now(); skew = Math.abs(k - skew) > 1500 ? k : skew * 0.7 + k * 0.3; }
     if (!s) return;
     const w = root.querySelector('.waiting'); if (w) w.classList.add('gone');
     bd.dataset.phase = s.phase;
@@ -4398,7 +4424,7 @@ function createBoard(root, opts = {}) {
     if (showLogo) {
       const titleSeq = s.titleAt && (s.phase === 'title' || (s.ri === 0 && !s.sudden));
       const key = titleSeq ? ['title', s.titleAt, s.ed, fam].join('|') : [s.phase, s.ri, s.ed, fam, s.sudden ? 'sd' : ''].join('|');
-      if (key !== bannerKey) { bannerKey = key; runBanner(ed, titleSeq ? s.titleAt + TITLE_IMPACT - Date.now() : IMPACT); }
+      if (key !== bannerKey) { bannerKey = key; runBanner(ed, titleSeq ? s.titleAt + TITLE_IMPACT - now() : IMPACT); }
     } else bannerKey = '';
     bd.classList.toggle('is-fm', isFM);
 
@@ -4673,10 +4699,8 @@ const Quips = (() => {
       'Welcome, welcome, WELCOME to the {fam} Family Survey Party! I am Buzz, your host. I run on batteries and bad jokes.',
       'Hello, humans! Welcome to the {fam} Family Survey Party. I am Buzz, and I have been programmed to love every one of you. Mostly.',
       'Beep boop! Welcome to the {fam} Family Survey Party! I am your host, Buzz, fully charged and ready to judge.',
-    ],
-    welcomeXmas: [
-      'Ho ho ho! I mean, beep boop! Welcome to the {fam} Family Survey Party, Christmas edition! I am Buzz, your host.',
-      'Welcome to the {fam} Family Survey Party, Christmas edition! I am Buzz. Santa sent me. Santa is watching.',
+      'Greetings, {fam} family! I am Buzz, your robot host. I have read every survey. Twice. Let us party!',
+      'Lights on, screens on, robot on! Welcome to the {fam} Family Survey Party. I am Buzz.',
     ],
     teams: [
       'Tonight it is {t0} versus {t1}!',
@@ -4689,19 +4713,23 @@ const Quips = (() => {
       '{n}, I scanned your face. It says, I have no idea what is going on.',
       'I see {n} is here. Everybody hold on to your snacks.',
       '{n}, you look like someone who answers with confidence and no evidence. I love it.',
-    ],
-    roastIntroXmas: [
-      '{n}, I checked the naughty list. You are on page two. Do better.',
-      '{n}, I saw you at the cookie plate. Twice. My cameras see everything.',
+      '{n} is here! My data says you are either a genius or very lucky. Tonight we find out which.',
+      '{n}, I ran a scan. You are ninety percent snacks and ten percent strategy.',
+      'And {n}! The person most likely to shout an answer before reading the question.',
+      '{n}, I have been told you are competitive. I have also been told to stand back.',
     ],
     roastIntroKid: [
       '{n}, I hear you are the smartest one here. Do not tell the grown-ups.',
       '{n}! My sensors say you are a champion. Let us see!',
       'Look who is here! {n}, you are going to do great.',
+      '{n} is on the team! Watch out, grown-ups.',
+      'Hi {n}! You have a winner face. My sensors never lie.',
     ],
     roastIntroAdult: [
       '{n}, I can tell you have had a drink or two. That is fine. It helps the answers.',
       '{n}, you have the energy of someone who texts their ex at midnight.',
+      '{n}, my scanner says you know way too many of these answers.',
+      'Ah, {n}. The one who brought the good snacks and the bad ideas.',
     ],
     roundIntro: ['Round {r}!', 'Here comes round {r}!', 'On to round {r}!'],
     roundDouble: ['Round {r}, and the points are doubled!', 'Round {r}. Double points, double drama!'],
@@ -4714,13 +4742,13 @@ const Quips = (() => {
       'Our face-off: {a} for {t0}, against {b} for {t1}. Get ready to buzz.',
     ],
     faceoffWait: ['{who}, check your phone and tap I will play.', 'Waiting on {who}. Tap your phone, please. My battery is not getting any younger.'],
-    questionLead: ['We surveyed one hundred people. Top {k} answers are on the board.', 'One hundred people surveyed, top {k} answers on the board. Here is the question.', 'Buzzers are open! Top {k} answers on the board.'],
+    questionLead: ['We surveyed one hundred people. Top {k} answers are on the board.', 'One hundred people surveyed, top {k} answers on the board. Here is the question.', 'Buzzers are open! Top {k} answers on the board.', 'I asked one hundred people. They had opinions. Top {k} are up there.', 'Fresh survey, top {k} answers. Fingers on buzzers!'],
     buzzedFirst: ['{n} buzzed in first! Type your answer.', '{n} was fastest! What have you got?', '{n} is in! Type it in.'],
     foTop: ['Number one answer! {n}, you are a natural.', 'That is the top answer! {t} takes control.', 'Top of the board! Nicely done, {n}.'],
-    foGood: ['{ans} is on the board! {m}, can you beat it?', 'Good answer! But it is not number one. {m}, your turn.', 'It is up there! {m}, type something higher.'],
+    foGood: ['{ans} is on the board! {m}, can you beat it?', 'Data match! But it is not number one. {m}, your turn.', 'It is up there! {m}, type something higher.'],
     foBeat: ['{ans}! That beats it. {t} takes control.', 'Higher on the board! {t} wins the face-off.'],
     foLow: ['{ans} is on the board, but lower. {t} keeps control.', 'Up there, but not high enough. {t} wins the face-off.'],
-    foMiss: ['Survey says... no! {m}, here is your chance.', 'Not on the board. {m}, it is all yours.', 'Beep beep, nope. {m}, steal that face-off.'],
+    foMiss: ['Board, show me... nothing! {m}, here is your chance.', 'Not on the board. {m}, it is all yours.', 'Beep beep, nope. {m}, steal that face-off.'],
     foMissWin: ['Not up there! So {t} wins the face-off.', 'Nope! The face-off goes to {t}.'],
     foBothMiss: ['Neither of those is up there. Let us try that again.', 'Two swings, two misses. Buzzers open again!'],
     ppAsk: ['{n}, you won the face-off! Play or pass?', '{t} won the face-off. {n}, play or pass?'],
@@ -4733,10 +4761,10 @@ const Quips = (() => {
       'Later rounds are worth double and triple. Ready? Let us play!',
     ],
     fmVolunteer: ['{t}, who wants to play Fast Money? Volunteers, tap your phone. The host picks {n}.', 'Fast Money time! {t}, tap your phone if you want to play. The host will pick {n}.'],
-    turn: ['{n}, you are up.', '{n}, what have you got?', 'Go ahead, {n}.', '{n}, your turn. Type it in.', 'Next up, {n}.'],
-    good: ['Survey says... {ans}!', 'Good answer! {ans} is up there.', '{ans}! It is on the board!', 'Yes! {ans}.', 'There it is. {ans}!'],
-    top: ['{ans}! The number one answer!', 'Top answer! {ans}!', 'Number one! {n}, you are a genius.'],
-    strike1: ['Ohh, that is a strike.', 'Survey says... nope!', 'Bzzzt. Not up there.', 'Sorry, not on the board.'],
+    turn: ['{n}, you are up.', '{n}, what have you got?', 'Go ahead, {n}.', '{n}, your turn. Type it in.', 'Next up, {n}.', '{n}, the floor is yours.', 'All eyes on {n}.', '{n}, make your family proud.', 'Your phone is calling, {n}.'],
+    good: ['Board, show me... {ans}!', 'Data match! {ans} is up there.', '{ans}! It is on the board!', 'Yes! {ans}.', 'There it is. {ans}!', 'Ding ding! {ans} is a match.', 'My circuits approve. {ans}!', 'Board, show me! {ans}, right there.'],
+    top: ['{ans}! The number one answer!', 'Top answer! {ans}!', 'Number one! {n}, you are a genius.', 'Board, show me the top... {ans}! Number one!', 'Data match, and it is the big one! {ans}!'],
+    strike1: ['Ohh, that is a strike.', 'Board, show me... nope!', 'Bzzzt. Not up there.', 'Sorry, not on the board.', 'No data match. Strike!', 'The board says no.'],
     strike2: ['Strike! One more and {o} can steal.', 'Not up there! Careful now, one strike left.', 'Another strike. {o} is getting excited.'],
     strike3: ['Three strikes! {o}, huddle up and agree on one answer. Any of you can type it.', 'And that is three! {o}, you can steal it all. Talk it over, then type one answer.'],
     roastMiss: [
@@ -4747,14 +4775,19 @@ const Quips = (() => {
       '{n}, one hundred people were asked, and not one of them said that.',
       'Bold choice, {n}. Bold and wrong.',
       '{n}, I am going to need you to think a little harder. Like, at all.',
+      '{n}, I asked one hundred people. You are the first to say that. Congratulations?',
+      'Error, error! {n}, that answer does not compute.',
+      '{n}, that was a swing and a miss. A big swing, though.',
+      'I am adding that answer to my museum of creative guesses, {n}.',
     ],
     roastMissKid: [
       'Good try, {n}! That was a great guess.',
       'Ooh, not on the board, {n}. But I like how you think!',
       'Nice try, {n}! You will get the next one.',
+      'So close, {n}! Keep those ideas coming.',
+      'Ooh, {n}, that was a fun one. Not up there, but fun.',
     ],
-    roastMissXmas: ['{n}, that answer just got you moved to the naughty list.', 'Even the elves are shaking their heads, {n}.'],
-    roastMissAdult: ['{n}, that is the answer of someone on their third drink.', '{n}, I would cut you off, but I am just a robot.'],
+    roastMissAdult: ['{n}, that is the answer of someone on their third drink.', '{n}, I would cut you off, but I am just a robot.', '{n}, I will be telling your group chat about that one.', 'Wow, {n}. Somebody here has a secret life.'],
     already: ['{ans} is already on the board! Try something else.', 'We already have {ans}. Give me another one.'],
     filler: ['Tick tock, {n}.', 'Take your time. But not too much time.', 'The suspense is killing my circuits.', 'I am holding my breath. I do not breathe, but still.', 'Thinking, thinking…', 'No pressure, {n}. Everyone is only staring at you.'],
     nudge: ['Take your time, {n}. Type your answer on your phone.', '{n}, your phone is waiting for an answer. No pressure. Some pressure.', 'Still thinking, {n}? Type anything!'],
@@ -4764,7 +4797,7 @@ const Quips = (() => {
     foGiveUp: ['Nobody found one! I will flip a coin. Beep boop. {t} gets to play or pass.', 'Three tries and nothing! The coin says {t}.'],
     timeUp: ['Time is up, {n}! That is a strike.', 'Too slow, {n}! Strike.'],
     stealWin: ['They stole it! {t} takes {pts} points!', 'Stolen! {t} walks away with {pts} points!'],
-    stealFail: ['Not up there! {t} keeps the {pts} points.', 'Survey says no! {t} holds on to {pts} points.'],
+    stealFail: ['Not up there! {t} keeps the {pts} points.', 'The board says no! {t} holds on to {pts} points.'],
     clear: ['They cleared the board! {t} takes {pts} points!', 'Every answer! {t} banks {pts} points!'],
     suddenWin: ['{n} hits the number one answer! {t} wins sudden death!', 'Top answer! {t} takes it in sudden death!'],
     nobuzz: ['Anybody? Buzz in!', 'Come on, somebody buzz! My battery is draining.'],
@@ -4781,6 +4814,7 @@ const Quips = (() => {
     fmStartNoClock: ['{a}, type fast! Here comes question one.'],
     fmDup: ['Already said! Try again.', 'Your partner said that! Give me something else.'],
     fmDone: ['Time! Let us see how {a} did.', 'That is time! Let us check your answers, {a}.'],
+    fmDoneEarly: ['All five answered! Let us see how {a} did.', 'Done already, {a}? Speedy! Let us check those answers.'],
     fmP1Total: ['{a} scored {pts}! {b}, come on back in. You need {need} to win.', '{pts} points for {a}! Bring back {b}. {need} more to win.'],
     fmP1Won: ['{a} already scored {pts}! That is enough to win! {b}, come on back in and go for a record.'],
     fmP2Start: ['{b}, {sec} seconds. Remember, no repeats. Here we go!', 'Here we go, {b}. {sec} seconds, and do not repeat any answers.'],
@@ -4791,6 +4825,10 @@ const Quips = (() => {
       'And the winner is {t}, with {w} points! Thanks for playing, everybody. Buzz, signing off.',
     ],
     finalTie: ['It ends in a tie! Everybody wins. Or everybody loses. I am a robot, I cannot tell. Good night!'],
+    guessRight: ['Mind readers! {names} guessed the number one answer, {ans}.', '{names} called it! {ans} was number one.', 'Somebody has been reading my circuits. {names} guessed {ans}!'],
+    guessNone: ['Nobody guessed the number one answer. It was {ans}!', 'Number one was {ans}. Nobody saw that coming!'],
+    awardsIntro: ['Before I power down, it is time for the Buzz Awards!', 'And now, the Buzz Awards! The most important trophies in the house.'],
+    award: ['{title} goes to {n}, with {why}!', 'The {title} award goes to {n}! {why}.', '{title}: {n}, with {why}!'],
     verify: ['Hmm. Host, does that one count?', 'Ooh, close call. Host, your ruling?'],
     soClose: ['So close, {n}! If you think it counts, tap Challenge.', 'Ooh, nearly, {n}. Tap Challenge if you disagree.'],
     fixYes: ['Correction from the host! That counts as {ans}.', 'The host overrules me! {ans} it is.'],
@@ -4798,23 +4836,107 @@ const Quips = (() => {
     chal: ['{n} is challenging! Host, it is your call.', 'A challenge from {n}! Let us see what the host says.'],
     chalYes: ['The host says it counts! {ans}!', 'Challenge accepted! It is {ans}!'],
     chalNo: ['The host says no. The strike stands.', 'Challenge denied! Nice try, {n}.'],
+    chalNoSteal: ['The host says no. The steal does not count.', 'Challenge denied! The points stay put. Nice try, {n}.'],
+    chalNoFo: ['The host says no. That answer stays off the board.', 'Challenge denied! Nice try, {n}.'],
   };
-  const used = {};
+  /* lines for each edition, mixed in with the everyday ones (and picked more often for the welcome) */
+  const ED = {
+    christmas: {
+      welcome: ['Ho ho ho! I mean, beep boop! Welcome to the {fam} Family Survey Party, Christmas edition! I am Buzz, your host.', 'Welcome to the {fam} Family Survey Party, Christmas edition! I am Buzz. Santa sent me. Santa is watching.', 'Jingle bells, robot smells! Welcome to the {fam} Family Survey Party, Christmas edition!'],
+      roastIntro: ['{n}, I checked the naughty list. You are on page two. Do better.', '{n}, I saw you at the cookie plate. Twice. My cameras see everything.', '{n}, you have the energy of someone who opens presents early.'],
+      roastMiss: ['{n}, that answer just got you moved to the naughty list.', 'Even the elves are shaking their heads, {n}.', '{n}, Santa is reviewing that answer. It is not looking good.'],
+      good: ['Ho ho ho! {ans}!', 'Merry match! {ans} is up there.'],
+      final: ['{t} wins the game, {w} to {l}! Merry Christmas from the {fam} Family Survey Party. Buzz, powering down for the holidays!'],
+    },
+    thanksgiving: {
+      welcome: ['Gobble gobble, beep boop! Welcome to the {fam} Family Survey Party, Thanksgiving edition! I am Buzz, and I am thankful for you.', 'Welcome to the {fam} Family Survey Party, Thanksgiving edition! I am Buzz. I do not eat, but I will judge your answers like a turkey judge.'],
+      roastIntro: ['{n}, my sensors say you are here for the pie. Me too. Well, I am here for the batteries.', '{n}, you look like you already loosened your belt. Respect.', '{n}, I hear you carve a mean turkey and a meaner answer.'],
+      roastMiss: ['{n}, that answer is stuffing. Mostly filler.', '{n}, even the cranberry sauce is disappointed.', 'That one is getting passed down the table, {n}. Nobody wants it.'],
+      good: ['Gobble gobble! {ans}!', '{ans}! Something to be thankful for.'],
+    },
+    independence: {
+      welcome: ['Beep boop, let freedom ring! Welcome to the {fam} Family Survey Party, Fourth of July edition! I am Buzz, your host.', 'Welcome to the {fam} Family Survey Party, Fourth of July edition! I am Buzz, and I am powered by fireworks.'],
+      roastIntro: ['{n}, you are the kind of person who stands too close to the fireworks.', '{n}, my scanner says you are fifty percent hot dog.', '{n}, I hear you call the grill your best friend.'],
+      roastMiss: ['{n}, that answer fizzled like a wet sparkler.', 'That was a dud, {n}. A loud dud, but a dud.', '{n}, even the bald eagle looked away.'],
+      good: ['Boom! {ans}!', 'Fireworks! {ans} is up there!'],
+    },
+    springbreak: {
+      welcome: ['Beep boop, surf is up! Welcome to the {fam} Family Survey Party, Spring Break edition! I am Buzz, wearing robot sunscreen.', 'Welcome to the {fam} Family Survey Party, Spring Break edition! I am Buzz. My circuits are on vacation, but my jokes are not.'],
+      roastIntro: ['{n}, you look like someone who forgot the sunscreen. Again.', '{n}, my sensors detect flip-flops and big plans.', '{n}, you are here to relax and win. Mostly win.'],
+      roastMiss: ['{n}, that answer got washed away by the tide.', 'Sunburn alert, {n}. That one hurt.', '{n}, that answer needs a nap in a hammock.'],
+      good: ['Cowabunga! {ans}!', 'Beach-ready answer! {ans}!'],
+    },
+    halloween: {
+      welcome: ['Boo! Beep boop! Welcome to the {fam} Family Survey Party, Halloween edition! I am Buzz, the least scary robot you will meet tonight.', 'Welcome, ghouls and goblins, to the {fam} Family Survey Party, Halloween edition! I am Buzz. I dressed up as a robot. Nailed it.'],
+      roastIntro: ['{n}, I cannot tell if you are in costume. Please do not tell me.', '{n}, my sensors detect a candy thief. Three pieces, at least.', '{n}, you look like the one who jumps first in the haunted house.'],
+      roastMiss: ['{n}, that answer is scarier than any ghost.', 'Spooky! {n}, that answer vanished into thin air.', '{n}, that one belongs in the graveyard of guesses.'],
+      good: ['Boo-yah! {ans}!', 'Spooky good! {ans} is up there.'],
+    },
+    fallbreak: {
+      welcome: ['Beep boop, sweater weather! Welcome to the {fam} Family Survey Party, Fall Break edition! I am Buzz, your cozy robot host.', 'Welcome to the {fam} Family Survey Party, Fall Break edition! I am Buzz, and I smell pumpkin spice. I cannot smell. But still.'],
+      roastIntro: ['{n}, you are wearing flannel in your heart. I can tell.', '{n}, my scanner says you own at least four candles that smell like pie.', '{n}, you look ready to jump in a leaf pile. And win.'],
+      roastMiss: ['{n}, that answer just fell off the tree.', 'Crunch. That was the sound of your answer, {n}.', '{n}, that guess needs more pumpkin spice.'],
+      good: ['Fall-tastic! {ans}!', 'Cozy! {ans} is up there.'],
+    },
+    sports: {
+      welcome: ['And the crowd goes wild! Beep boop! Welcome to the {fam} Family Survey Party, Sports edition! I am Buzz, your play-by-play robot.', 'Welcome to the {fam} Family Survey Party, Sports edition! I am Buzz. Today we play for points, pride, and bragging rights.'],
+      roastIntro: ['{n}, you look like someone who yells at the TV during games.', '{n}, my sensors say you are a first-round draft pick. Of snacks.', '{n}, I hear you have a lucky jersey. It has not been washed.'],
+      roastMiss: ['{n}, that answer was way out of bounds.', 'Flag on the play! {n}, that is a penalty.', '{n}, that shot hit the back of the bleachers.'],
+      good: ['Score! {ans}!', 'Touchdown! {ans} is up there!'],
+    },
+    girlsnight: {
+      welcome: ['Beep boop, glitter mode on! Welcome to the {fam} Family Survey Party, Girls’ Night edition! I am Buzz, your sparkly host.', 'Welcome to the {fam} Family Survey Party, Girls’ Night edition! I am Buzz. I polished my bolts for this.'],
+      roastIntro: ['{n}, you look like you have a group chat with three hundred unread messages.', '{n}, my sensors detect excellent taste and questionable answers.', '{n}, I hear you are the one who plans every outing. Respect.'],
+      roastMiss: ['{n}, that answer needs a makeover.', 'Hmm, {n}, that guess is so last season.', '{n}, I will pretend that was a typo.'],
+      good: ['Slay! {ans}!', 'Iconic! {ans} is up there.'],
+    },
+    dudes: {
+      welcome: ['Beep boop, fire up the grill! Welcome to the {fam} Family Survey Party, For the Dudes edition! I am Buzz, your robot buddy.', 'Welcome to the {fam} Family Survey Party, For the Dudes edition! I am Buzz. I can not grow a beard, but I can host.'],
+      roastIntro: ['{n}, you look like someone who owns way too many tools you have never used.', '{n}, my scanner says you have opinions about charcoal.', '{n}, I hear you can fix anything. Except that answer you are about to give.'],
+      roastMiss: ['{n}, that answer needs duct tape.', 'Bro. {n}. Come on.', '{n}, that one is going straight to the garage.'],
+      good: ['Nailed it! {ans}!', 'Let us go! {ans} is up there!'],
+    },
+    naughty: {
+      welcome: ['Beep boop, the kids are in bed! Welcome to the {fam} Family Survey Party, Naughty edition! I am Buzz, and I have seen things.', 'Welcome to the {fam} Family Survey Party, Naughty edition! I am Buzz. My circuits are blushing already.'],
+      roastIntro: ['{n}, you have a look that says, I know the answers to these, and I am not proud of it.'],
+      roastMiss: ['{n}, that answer says more about you than the survey.'],
+    },
+    afterdark: {
+      welcome: ['Beep boop, the lights are low! Welcome to the {fam} Family Survey Party, After Dark edition! I am Buzz, your late-night robot.', 'Welcome to the {fam} Family Survey Party, After Dark edition! I am Buzz. It is past my bedtime, and yours.'],
+      roastIntro: ['{n}, it is late, and you look like trouble. My favorite kind.'],
+      roastMiss: ['{n}, that answer should stay after dark.'],
+    },
+  };
+  /* lines are not repeated until a pool runs out, and that memory lasts from one game to the next on this computer */
+  const STORE = 'xfeud.quips';
+  let used = {};
+  try { used = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { used = {}; }
+  let saveT = 0;
+  const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(used)); } catch (e) { } }, 500); };
+  const made = new Map();   // filled-in text -> [kind, template], so a line made ahead of time is marked used only once it's spoken
   function fill(s, v) { return s.replace(/\{(\w+)\}/g, (m, k) => v[k] !== undefined && v[k] !== null ? String(v[k]) : ''); }
-  /* pick a line for a moment; extra pools (edition, adult) are mixed in */
-  function line(kind, v = {}, opts = {}) {
-    let pool = (P[kind] || []).slice();
-    if (opts.xmas && P[kind + 'Xmas']) pool = pool.concat(P[kind + 'Xmas'], P[kind + 'Xmas']);
-    if (opts.adult && P[kind + 'Adult']) pool = pool.concat(P[kind + 'Adult']);
-    if (!pool.length) return '';
-    const u = used[kind] = used[kind] || [];
-    let fresh = pool.filter(x => !u.includes(x));
-    if (!fresh.length) { u.length = 0; fresh = pool; }
-    const pick = fresh[Math.floor(Math.random() * fresh.length)];
-    u.push(pick);
-    return fill(pick, v).replace(/\s+/g, ' ').trim();
+  /* pick a line for a moment; the edition's lines and the adult ones are mixed in. opts.ed: edition id,
+     opts.adult: adult edition, opts.hold: don't mark it used yet (prepared ahead; spoke() marks it) */
+  function pool(kind, opts) {
+    let p = (P[kind] || []).slice();
+    const e = opts.ed && ED[opts.ed] && ED[opts.ed][kind];
+    if (e) p = p.concat(e, kind === 'welcome' ? e.concat(e) : []);   // the welcome is usually the edition's own
+    if (opts.adult && P[kind + 'Adult']) p = p.concat(P[kind + 'Adult']);
+    return p;
   }
-  return { line, pools: P };
+  function mark(kind, pick) { const u = used[kind] = used[kind] || []; if (!u.includes(pick)) { u.push(pick); save(); } }
+  function line(kind, v = {}, opts = {}) {
+    const p = pool(kind, opts); if (!p.length) return '';
+    let fresh = p.filter(x => !(used[kind] || []).includes(x));
+    if (!fresh.length) { used[kind] = []; fresh = p; }
+    const pick = fresh[Math.floor(Math.random() * fresh.length)];
+    const text = fill(pick, v).replace(/\s+/g, ' ').trim();
+    if (opts.hold) { made.set(text, [kind, pick]); if (made.size > 400) made.delete(made.keys().next().value); }
+    else mark(kind, pick);
+    return text;
+  }
+  function spoke(text) { const m = made.get(text); if (m) { made.delete(text); mark(m[0], m[1]); } }
+  return { line, spoke, pools: P, editionPools: ED };
 })();
 
 /* TV mode for the online game: a smart TV (or any second device) opens gamefactories.net/survey-party/tv,
@@ -4844,9 +4966,9 @@ function runRemoteTv(CH, store) {
   function showPair(msg, code, help) {
     $('#tvPair').hidden = false; $('#tvpMsg').innerHTML = msg; $('#tvpCode').textContent = code || ''; $('#tvpHelp').innerHTML = help || '';
   }
-  function take(st, sid) {
+  function take(st, sid, hostNow) {
     if (!st) return;
-    if (sid !== cur.sid || st.v > cur.v) { cur = { v: st.v, sid }; board.render(st); }
+    if (sid !== cur.sid || st.v > cur.v) { cur = { v: st.v, sid }; board.render(st, hostNow); }
     if (!gotState) { gotState = true; $('#tvPair').hidden = true; if (!unlocked) $('#tvSound').hidden = false; }
   }
   function playCue(name, args) {
@@ -4914,7 +5036,7 @@ function runRemoteTv(CH, store) {
       if (d.t === 'hello' || d.t === 'host') { const on = d.t === 'hello' ? d.hostOnline : d.on; if (!on && !gotState) showPair('Paired! Waiting for the host screen to open the game…'); }
       if (d.t !== 'tv' || !d.m) return;
       const m = d.m;
-      if (m.type === 'state' && m.app === CH) take(m.state, m.sid);
+      if (m.type === 'state' && m.app === CH) take(m.state, m.sid, m.hostNow);
       else if (m.snd) playCue(m.snd, m.a);
       else if (m.moveTo) { store.set(LINK, { room: m.moveTo, key: link.key }); setTimeout(connect, 300); }
     };
@@ -5112,7 +5234,7 @@ function runRemoteTv(CH, store) {
     S.net = netView();
     S.v = ++ver;
     syncPhones();   // every broadcast is a new version, so the TV never skips buzzer-test and phone updates
-    const m = { app: CH, type: 'state', state: S, sid };
+    const m = { app: CH, type: 'state', state: S, sid, hostNow: Date.now() };   // lets a smart TV with a wrong clock line its timers up with this computer
     try { if (boardWin && !boardWin.closed) boardWin.postMessage(m, '*'); } catch (e) { }
     if (bc) bc.postMessage(m);
     if (tvRemoteN > 0 && tvSend) tvSend(m);
@@ -5514,7 +5636,7 @@ function runRemoteTv(CH, store) {
             </div>
             <h4>Phone connection ${tip('Automatic uses the online server when it is set up, otherwise the Mac app over Wi-Fi, otherwise the keyboard.')}</h4>
             <div class="h-row" style="gap:6px;flex-wrap:wrap">${[['auto', 'Automatic'], ['online', 'Online'], ['mac', 'Mac app (Wi-Fi)'], ['off', 'Keyboard only']].map(([k, l]) => `<button class="btn small ${m === k ? 'gold' : 'ghost'}" data-act="phoneMode" data-m="${k}">${l}</button>`).join('')}</div>
-            <div class="h-field" style="margin-top:8px"><label>Online server address</label><input type="text" data-relay value="${esc(st.relay || '')}" placeholder="${esc((typeof DEFAULT_RELAY === 'string' && DEFAULT_RELAY) || 'survey-party.yourname.workers.dev')}" autocomplete="off"></div>
+            <div class="h-field" style="margin-top:8px"><label>Online server address</label><input type="text" data-relay value="${esc(st.relay || '')}" placeholder="${esc((typeof DEFAULT_RELAY === 'string' && DEFAULT_RELAY) || 'feud-relay.yourname.workers.dev')}" autocomplete="off"></div>
             <div class="h-actions" style="margin-top:10px">${btn('✎ Edit questions', 'editQ', { cls: 'small' })}</div>
           </div>
         </div>
@@ -5597,6 +5719,7 @@ function runRemoteTv(CH, store) {
         ${st.buzzHost !== false ? `<label class="h-check"><input type="checkbox" data-set="buzzVoice" ${st.buzzVoice !== false ? 'checked' : ''}><span>Buzz talks out loud<small>Off: his lines show as speech bubbles only.</small></span></label>
         <label class="h-check"><input type="checkbox" data-set="buzzRules" ${st.buzzRules !== false ? 'checked' : ''}><span>Buzz explains the rules first<small>About 20 seconds before round 1, for first-timers. You can skip it during the show.</small></span></label>` : ''}
       </div>` : ''}
+      <label class="h-check"><input type="checkbox" data-set="hostPlays" ${st.hostPlays ? 'checked' : ''}><span>🙈 I'm playing too<small>Blurs the answers on this screen. Point at one for a moment to peek (for out-loud players and close calls).</small></span></label>
       <p class="wz-sub">Starting plays the theme song and flies in the logo; the edition banner lands about 10 seconds in.${isOnline() && st.buzzHost !== false ? ' Then Buzz takes it from there.' : ''}</p>
       <div class="h-actions">${btn('▶ Start the show', 'start', { cls: 'gold big', key: 'Enter' })}${btn('🩺 Check everything', 'checkAll', { title: 'Tests the internet, server, voice, TV, phones and laptop before guests arrive' })}${btn(Sound.themePlaying ? '■ Stop theme song' : '♪ Preview the theme song', 'themeSong')}</div>
     </div>`;
@@ -5713,7 +5836,7 @@ function runRemoteTv(CH, store) {
     ws.onopen = () => { try { ws.send(JSON.stringify({ t: 'tvkey', key: settings.room.tvKey })); } catch (e) { } if (S.phase !== 'setup') setTimeout(() => relaySend({ t: 'lock', on: true }), 50); ONL.connected = true; ONL.retry = 0; ONL.err = ''; ONL.lastView = ''; syncPhones(); updateNetStat(); clearInterval(ONL.pingT); ONL.pingT = setInterval(() => { try { ws.send('{"t":"ping"}'); } catch (e) { } }, 20000); if (S.phase === 'setup') render(); };
     ws.onmessage = e => {
       let d; try { d = JSON.parse(e.data); } catch (x) { return; }
-      if (d.t === 'roster') { ONL.roster = d.players || []; ONL.banned = d.banned || []; if (d.locked !== undefined) ONL.locked = !!d.locked; netRefresh(); updateNetStat(); refreshPlayersModal(); }
+      if (d.t === 'roster') { ONL.roster = (d.players || []).concat(REH.on ? REH.bots : []); ONL.banned = d.banned || []; if (d.locked !== undefined) ONL.locked = !!d.locked; netRefresh(); updateNetStat(); refreshPlayersModal(); }
       else if (d.t === 'act') onPhoneAct(d);
       else if (d.t === 'taken') { settings.room.code = ''; ensureRoom(); }
       else if (d.t === 'tvs') setRemoteTvs(d.n);
@@ -5850,6 +5973,11 @@ function runRemoteTv(CH, store) {
     if (s.phase === 'play' && s.buzzOn && DIR) { const q = turnQueue(s.control); if (q.length) v.queue = { team: s.control, pids: q }; }
     if (s.chal) v.chal = { key: s.chal.key, pid: s.chal.pid, text: s.chal.text, state: s.chal.state, left: Math.max(0, Math.round((s.chal.until - Date.now()) / 1000)) };
     if (s.buzzOn) v.buzz = true;
+    // side games while you wait: a steal idea for the team that's waiting, a guess at the #1 answer for everyone else
+    const sk = `${s.gid}:${s.ri}`, sd = s.side && s.side.key === sk ? s.side : null;
+    if (s.buzzOn && s.q && !s.sudden && ['faceoff', 'playpass', 'play', 'steal'].includes(s.phase)) v.side = { key: sk, ideas: sd ? Object.values(sd.ideas) : [], guessed: sd ? Object.keys(sd.guesses) : [] };
+    if (s.phase === 'round-end' && sd && sd.right) v.sideRes = { key: sk, right: sd.right, top: s.q ? s.q.answers[0].t : '' };
+    if (s.phase === 'final' && s.awards) v.awards = s.awards;
     v.gid = s.gid || '';
     if (ACKS && Object.keys(ACKS).length) v.acks = ACKS;
     if (s.phase === 'final') { const [a, b] = s.teams; v.winner = a.score === b.score ? -1 : a.score > b.score ? 0 : 1; }
@@ -5890,6 +6018,15 @@ function runRemoteTv(CH, store) {
     if (d.a === 'fmvol' && S.phase === 'fm-intro' && S.fm && d.team === S.fm.team) { if (!(S.fm.vols || []).includes(d.pid)) act(s => { s.fm.vols = (s.fm.vols || []).concat(d.pid); }, { noUndo: true }); Sound.pop(1); return true; }
     if (d.a === 'fmhere' && S.phase === 'fm-reveal' && S.fm && S.fm.p === 0 && S.fm.callBack && (S.fm.pids || [])[1] === d.pid) { act(s => { s.fm.callBack = 0; Engine.fmNextPlayer(s); }); Sound.whoosh(); return true; }
     if (d.a === 'fmpass' && S.phase === 'fm-play' && S.fm && (S.fm.pids || [])[S.fm.p] === d.pid && +d.q === S.fm.cur) { act(s => Engine.fmPass(s)); return; }
+    if ((d.a === 'idea' || d.a === 'guess') && S.buzzOn && S.q && !S.sudden && ['faceoff', 'playpass', 'play', 'steal'].includes(S.phase)) {
+      const text = String(d.text || '').trim().slice(0, 40), key = `${S.gid}:${S.ri}`; if (!text) return true;
+      act(s => {
+        if (!s.side || s.side.key !== key) s.side = { key, ideas: {}, guesses: {} };
+        if (d.a === 'idea') { if ((s.phase === 'play' || s.phase === 'steal') && team !== s.control) s.side.ideas[d.pid] = { n: d.name, team, text }; }
+        else if (s.phase !== 'steal' && !s.side.guesses[d.pid]) s.side.guesses[d.pid] = { n: d.name, team, text };
+      }, { noUndo: true });
+      return true;
+    }
     if (d.a === 'buzz') {
       if (NET.test) {
         if (!NET.testOpen || NET.testResult || d.key !== 'test-' + NET.testKey) return;
@@ -5899,6 +6036,7 @@ function runRemoteTv(CH, store) {
       const up = S.fo.up && S.fo.up[team];
       if (up && up !== d.pid) return; // only the player who's up for that team
       act(s => { Engine.buzz(s, team, d.name); s.fo.firstPid = d.pid; });
+      if (S.buzzOn && !S.sudden) stat(d.pid, 'first');
       Sound.buzzIn(); return;
     }
     if (d.a === 'poke') { // avatar tap: show it on the TV lobby (before the show starts), at most every 1.2 s per player
@@ -6001,7 +6139,7 @@ function runRemoteTv(CH, store) {
       <div class="pm-tools">${btn('🔀 Shuffle teams', 'plShuffle', { cls: 'small', disabled: ONL.roster.length < 2 })}${btn(`Remove dropped (${off})`, 'plKickOff', { cls: 'small', disabled: !off })}${btn('Clear everyone', 'plClear', { cls: 'small ghost', disabled: !ONL.roster.length })}<span class="h-sp"></span><span class="h-note">🪑 = never picked for face-offs</span></div>
       <div class="pm-test">${NET.test ? `<div class="h-guide" style="margin:0 0 8px">${r ? `⚡ <b>${esc(r.name)}</b> buzzed first for ${T(r.team)}.` : NET.testOpen ? 'Buzzers are unlocked — everyone can buzz now!' : 'Joined phones show a buzzer. Unlock it to test.'}</div>
         <div class="h-actions">${btn(NET.testOpen ? 'Buzzers unlocked…' : r ? '↻ Unlock again' : '🔓 Unlock buzzers', 'testOpen', { cls: 'gold', disabled: NET.testOpen })}${btn('End test', 'testEnd')}</div>`
-        : `<div class="h-actions">${btn('📱 Test the buzzers', 'testStart', { cls: 'gold' })}${NET.practice ? btn('✓ End practice', 'practiceEnd') : btn('✍ Practice answer', 'practice', { title: 'Every phone gets an untimed practice question, so first-timers see how answering works' })}${btn('New room code', 'newRoom', { cls: 'small ghost' })}<span class="h-note">Room code <b style="color:#ffd23f;letter-spacing:.12em">${esc(settings.room.code)}</b></span></div>`}</div>
+        : `<div class="h-actions">${btn('📱 Test the buzzers', 'testStart', { cls: 'gold' })}${NET.practice ? btn('✓ End practice', 'practiceEnd') : btn('✍ Practice answer', 'practice', { title: 'Every phone gets an untimed practice question, so first-timers see how answering works' })}${btn(REH.on ? '🎭 End rehearsal' : '🎭 Rehearse with pretend players', REH.on ? 'rehEnd' : 'rehStart', { cls: 'small' })}${btn('New room code', 'newRoom', { cls: 'small ghost' })}<span class="h-note">Room code <b style="color:#ffd23f;letter-spacing:.12em">${esc(settings.room.code)}</b></span></div>`}</div>
     </div>`;
   }
   function modeCard() {
@@ -6010,7 +6148,7 @@ function runRemoteTv(CH, store) {
       <div class="h-row" style="gap:8px;flex-wrap:wrap">${[['auto', 'Automatic'], ['online', 'Online'], ['mac', 'Mac app (Wi-Fi)'], ['off', 'Off (keyboard only)']].map(([k, l]) => `<button class="btn small ${m === k ? 'gold' : 'ghost'}" data-act="phoneMode" data-m="${k}">${l}</button>`).join('')}</div>
       <div class="h-note" style="margin-top:6px">Now using: <b style="color:#fff">${cur === 'online' ? 'Online — phones use their own data' : cur === 'mac' ? 'the Mac app over Wi-Fi' : 'keyboard only (Q / P)'}</b>${m === 'online' && !relayWs() ? ' — no online server address set' : ''}${m === 'mac' && !NET.on ? ' — open the game with the Family Feud app to use this' : ''}</div>
       <details style="margin-top:8px"><summary class="h-note" style="cursor:pointer">Online server address</summary>
-        <div class="h-row" style="margin-top:6px"><div class="h-field" style="flex:1"><input type="text" data-relay value="${esc(settings.relay || '')}" placeholder="${esc((typeof DEFAULT_RELAY === 'string' && DEFAULT_RELAY) || 'survey-party.yourname.workers.dev')}" autocomplete="off"></div></div>
+        <div class="h-row" style="margin-top:6px"><div class="h-field" style="flex:1"><input type="text" data-relay value="${esc(settings.relay || '')}" placeholder="${esc((typeof DEFAULT_RELAY === 'string' && DEFAULT_RELAY) || 'feud-relay.yourname.workers.dev')}" autocomplete="off"></div></div>
         <div class="h-note">Leave blank to use the built-in address${typeof DEFAULT_RELAY === 'string' && DEFAULT_RELAY ? ` (${esc(DEFAULT_RELAY)})` : ''}.</div></details>
     </div>`;
   }
@@ -6176,11 +6314,11 @@ function runRemoteTv(CH, store) {
     } else if (s.phase === 'fm-reveal') {
       const allShown = fm.shown[fm.p].every(Boolean);
       const nx = fm.shown[fm.p].indexOf(false), ansUp = nx >= 0 && fm.ans && fm.ans[fm.p][nx];
-      const nextBtn = !allShown ? btn(ansUp ? 'Survey says… ▶' : `Reveal answer ${nx + 1} ▶`, 'fmNext', { cls: 'gold big', key: 'Enter' }) + btn('Reveal all', 'fmAll', { key: 'R' })
+      const nextBtn = !allShown ? btn(ansUp ? 'Show the points ▶' : `Reveal answer ${nx + 1} ▶`, 'fmNext', { cls: 'gold big', key: 'Enter' }) + btn('Reveal all', 'fmAll', { key: 'R' })
         : fm.p === 0 && fm.players === 2 ? btn('Next: Player 2 ▶', 'fmPlayer2', { cls: 'gold big', key: 'Enter' })
           : btn('🏆 Finish the game', 'fmFinish', { cls: 'gold big', key: 'Enter' });
       html = `<div class="h-phase"><span class="pill gold">Fast Money</span><span class="pill">Revealing Player ${fm.p + 1}</span></div>
-      <div class="h-guide">Two steps per answer: <b>Reveal answer</b> ("You said…"), then <b>Survey says…</b> to show the points.${fm.p === 0 && fm.players === 2 ? ' Make sure Player 2 is still out of the room!' : ''}</div>
+      <div class="h-guide">Two steps per answer: <b>Reveal answer</b> ("You said…"), then <b>Show the points</b>.${fm.p === 0 && fm.players === 2 ? ' Make sure Player 2 is still out of the room!' : ''}</div>
       <div class="h-actions">${nextBtn}<span class="fm-total-h">Total: ${fm.totals[0] + fm.totals[1]} / ${fm.goal}</span></div>
       <div class="fm-list">${fm.qs.map((qq, i) => { const pk = fm.picks[fm.p][i], sh = fm.shown[fm.p][i], au = sh || (fm.ans && fm.ans[fm.p][i]);
         return `<div class="fm-li ${sh ? 'shown' : ''}"><span>${sh ? '✓' : i + 1}</span><span>${esc(qq.text)}</span><span class="pk ${pk < 0 ? 'none' : ''}">${pk < 0 ? `${saidOf(fm.p, i) ? `<span class="said">“${esc(saidOf(fm.p, i))}”</span> · no match` : 'No match'}${au ? '' : `<button class="sb-edit" data-act="fmSaid" data-i="${i}" title="Type what they said">✎</button>`}` : esc(qq.answers[pk].t)}</span><span class="pp">${pk >= 0 ? qq.answers[pk].p : 0}</span></div>`; }).join('')}</div>`;
@@ -6213,6 +6351,7 @@ function runRemoteTv(CH, store) {
   }
   function render() {
     const setup = S.phase === 'setup';
+    document.body.classList.toggle('host-plays', !!settings.hostPlays && !setup);
     $('#hCheckCard').hidden = !setup; $('#hScoresCard').hidden = setup; $('#hTimerCard').hidden = setup;
     if (setup) renderChecklist();
     // don't redraw the setup form under the host's fingers while they type
@@ -6252,7 +6391,10 @@ function runRemoteTv(CH, store) {
       case 'upNext': act(s => { s.fo.up = s.fo.up || [null, null]; s.fo.ready = s.fo.ready || [false, false]; s.fo.up[t] = pickUp(t, s.fo.up[t] ? [s.fo.up[t]] : []); s.fo.ready[t] = !s.fo.up[t]; }, { noUndo: true }); break;
       case 'phoneMode': settings.phoneMode = b.dataset.m; saveSettings(); onlineConnect(); netRefresh(); updateNetStat(); break;
       case 'newRoom': confirmBox('Start a new room code?', 'Everyone will need to scan the new code on the TV to join again.', 'New code', () => { relaySend({ t: 'clear' }); settings.room = { code: '', key: '', tvKey: settings.room.tvKey }; ensureRoom(); if (tvRemoteN) tvSend({ moveTo: settings.room.code }); ONL.roster = []; onlineConnect(); netRefresh(); }); break;
-      case 'plKick': relaySend({ t: 'kick', pid: b.dataset.pid }); break;
+      case 'plKick': if (isBot(b.dataset.pid)) { REH.bots = REH.bots.filter(x => x.pid !== b.dataset.pid); ONL.roster = ONL.roster.filter(x => x.pid !== b.dataset.pid); netRefresh(); refreshPlayersModal(); render(); } else relaySend({ t: 'kick', pid: b.dataset.pid }); break;
+      case 'rehStart': rehearse(true); break;
+      case 'rehEnd': rehearse(false); break;
+      case 'hostPlays': settings.hostPlays = !settings.hostPlays; saveSettings(); render(); break;
       case 'plRename': renamePlayer(b.dataset.pid); break;
       case 'plFlag': { const f = b.dataset.f, pid = b.dataset.pid; settings[f] = settings[f] || []; settings[f] = settings[f].includes(pid) ? settings[f].filter(x => x !== pid) : settings[f].concat(pid); saveSettings(); refreshPlayersModal(); render(); break; }
       case 'plUnban': relaySend({ t: 'unban', pid: b.dataset.pid }); toast('They can join again.'); break;
@@ -6464,7 +6606,7 @@ function runRemoteTv(CH, store) {
   const FAST = () => (typeof window.__feudFast === 'number' ? window.__feudFast : 1);   // tests only: run the show faster
   const sleep = ms => new Promise(r => setTimeout(r, ms * FAST()));
   const typeSecs = () => Math.max(8, Math.min(60, +((settings.timers || {}).type) || 20));
-  const edFlags = () => ({ xmas: S.ed === 'christmas', adult: !!edById(S.ed || settings.edition).adult });
+  const edFlags = () => ({ ed: S.ed || settings.edition, adult: !!edById(S.ed || settings.edition).adult, hold: !!DIR.holding });
   const TN = t => S.teams[t].name;
   const L = (kind, v = {}) => Quips.line(kind, Object.assign({ fam: (S.family || '').trim(), t0: TN(0), t1: TN(1) }, v), edFlags());
   const nmOf = pid => (pid && playerName(pid)) || '';
@@ -6485,6 +6627,7 @@ function runRemoteTv(CH, store) {
      resolves when he's done talking (or after reading time if the voice isn't available) */
   function say(text, mood = 'happy') {
     text = String(text || '').trim(); if (!text) return Promise.resolve();
+    Quips.spoke(text);   // a line made ahead of time counts as used once Buzz actually says it
     setupVoice();
     const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const est = 0.7 + text.length / 15, read = (0.9 + text.length / 19) * FAST();
@@ -6509,6 +6652,7 @@ function runRemoteTv(CH, store) {
     const real = S, b = buzzBefore(); if (!b) return;
     const out = {}, opts = real.q.answers.map((a, i) => real.rev[i] ? -2 : i).filter(i => i > -2).concat([-1]);
     const pre0 = DIR.pre;
+    DIR.holding = true;   // lines for outcomes that may never happen aren't used up
     try {
       for (const i of opts) {
         S = clone(real); DIR.pre = [];
@@ -6517,7 +6661,7 @@ function runRemoteTv(CH, store) {
         out[i] = DIR.pre;
         if (S.phase === 'playpass' && !DIR.stash.has(`pp:${S.gid}:${S.ri}:${S.foWinner}`)) { const pid = ppPid(), t = S.foWinner; stashLine(`pp:${S.gid}:${S.ri}:${t}`, L('ppAsk', { n: nmOf(pid) || TN(t), t: TN(t) })); }
       }
-    } finally { S = real; DIR.pre = pre0; }
+    } finally { S = real; DIR.pre = pre0; DIR.holding = false; }
     DIR.prep = { key: S.ask.key, out };
     // fetch the voice only for the likeliest outcomes (a miss and the top 2 answers still hidden); the rest are made if needed
     const likely = real.q.answers.map((a, i) => ({ i, p: a.p })).filter(x => !real.rev[x.i]).sort((a, b) => b.p - a.p).slice(0, 2).map(x => x.i).concat([-1]);
@@ -6644,7 +6788,7 @@ function runRemoteTv(CH, store) {
     async title(c) {
       const n = S.lineup ? S.lineup[0].length + S.lineup[1].length : 0, at = (S.titleAt || Date.now()) + 11400 + n * 320 + 1600;
       const ppl = shuffle(ONL.roster.filter(p => p.online)).slice(0, ONL.roster.length >= 4 ? 2 : 1);
-      const lines = [L(S.ed === 'christmas' && Math.random() < .6 ? 'welcomeXmas' : 'welcome'), L('teams')].concat(ppl.map(p => L(isKid(p.pid) ? 'roastIntroKid' : 'roastIntro', { n: p.name })));
+      const lines = [L('welcome'), L('teams')].concat(ppl.map(p => L(isKid(p.pid) ? 'roastIntroKid' : 'roastIntro', { n: p.name })));
       if (settings.buzzRules !== false) lines.push(...Quips.pools.rules);   // the quick rules, for first-timers (the host can turn this off)
       lines.forEach(prefetch);   // the theme song covers the time it takes to make them
       stashLine(`ri:${S.gid}:0`, L(S.mult === 2 ? 'roundDouble' : 'roundIntro', { r: 1 }));
@@ -6735,6 +6879,16 @@ function runRemoteTv(CH, store) {
         const kind = r.how === 'steal' ? 'stealWin' : r.how === 'defend' ? 'stealFail' : r.how === 'sudden' ? 'suddenWin' : 'clear';
         await sleep(700); if (!await sayC(c, L(kind, v), kind === 'stealFail' ? 'happy' : 'happy')) return;
       }
+      // who guessed the #1 answer while they waited
+      const sd = S.side && S.side.key === `${S.gid}:${S.ri}` ? S.side : null;
+      if (sd && S.q && !S.sudden && !sd.right) {
+        const right = Object.entries(sd.guesses).filter(([, g]) => matchAnswer(S.q, g.text).i === 0).map(([pid]) => pid);
+        act(s => { s.side.right = right; }, { noUndo: true });
+        right.forEach(pid => stat(pid, 'guess'));
+        const top = S.q.answers[0].t;
+        if (right.length) { if (!await sayC(c, L('guessRight', { names: joinNames(right.map(pid => nmOf(pid) || sd.guesses[pid].n)), ans: top }))) return; }
+        else if (Object.keys(sd.guesses).length >= 2 && !S.rev[0] && Math.random() < .5) { if (!await sayC(c, L('guessNone', { ans: top }))) return; }
+      }
       if (S.ri + 1 < S.rounds.length) { const nr = S.ri + 1, last = nr === S.rounds.length - 1 && S.rounds.length > 1, m = S.cfg.noMult ? 1 : nr < 1 ? 1 : nr < 2 ? 2 : 3; stashLine(`ri:${S.gid}:${nr}`, L(last ? 'roundFinal' : m === 3 ? 'roundTriple' : m === 2 ? 'roundDouble' : 'roundIntro', { r: nr + 1 })); }
       const hidden = S.rev.map((x, i) => x ? -1 : i).filter(i => i >= 0);
       if (hidden.length) {
@@ -6785,7 +6939,7 @@ function runRemoteTv(CH, store) {
       }
       if (!c.here()) return;
       const f2 = S.fm;   // get the reveal lines ready: what they said, and the total
-      f2.qs.forEach((q, i) => { const pk = f2.picks[f2.p][i]; const sd = pk >= 0 ? q.answers[pk].t : saidOf(f2.p, i); prefetch(sd ? sd + '.' : 'No answer.'); });
+      f2.qs.forEach((q, i) => { const pk = f2.picks[f2.p][i]; const sd = pk !== null && pk >= 0 ? q.answers[pk].t : saidOf(f2.p, i); /* null: not answered before time ran out */ prefetch(sd ? sd + '.' : 'No answer.'); });
       await sleep(700); if (!c.here()) return;
       act(s => Engine.fmToReveal(s)); Sound.whoosh();
     },
@@ -6794,7 +6948,8 @@ function runRemoteTv(CH, store) {
       { const f = S.fm, tot = f.qs.reduce((n, q, i) => n + (f.picks[p][i] >= 0 ? q.answers[f.picks[p][i]].p : 0), 0);
         if (p === 0 && f.players === 2) stashLine(`fmt:${S.gid}`, L('fmP1Total', { a, b: nmOf(pids[1]) || 'player two', pts: tot, need: Math.max(0, f.goal - tot) }));
         else { const all = tot + (p === 1 ? f.totals[0] : 0); stashLine(`fmw:${S.gid}`, L(all >= f.goal ? 'fmWin' : 'fmLose', { total: all, t: TN(f.team), goal: f.goal })); } }
-      await sleep(900); if (!await sayC(c, L('fmDone', { a }))) return;
+      { const f = S.fm, early = f.qs.every((q, i) => f.picks[p][i] >= 0 || saidOf(p, i));   // answered all five before the clock ran out
+        await sleep(900); if (!await sayC(c, L(early ? 'fmDoneEarly' : 'fmDone', { a }))) return; }
       while (c.here() && S.fm.shown[p].includes(false)) {
         const i = S.fm.shown[p].indexOf(false);
         let r = act(s => Engine.fmRevealNext(s)); if (r === 'answer') Sound.fmReveal();
@@ -6820,6 +6975,13 @@ function runRemoteTv(CH, store) {
       await sleep(2800); if (!await flushPre(c)) return;
       if (S.fm && S.fm.won !== null && S.fm.won !== undefined) {
         if (!await sayC(c, takeLine(`fmw:${S.gid}`, () => L(S.fm.won ? 'fmWin' : 'fmLose', { total: S.fm.total, t: TN(S.fm.team), goal: S.fm.goal })), S.fm.won ? 'happy' : 'sad')) return;
+        await sleep(600);
+      }
+      const aw = awards();
+      if (aw.length) {
+        act(s => { s.awards = aw; }, { noUndo: true });
+        if (!await sayC(c, L('awardsIntro'))) return;
+        for (const w of aw) { await sleep(500); if (!await sayC(c, L('award', { title: w.title, n: w.n, why: w.why }))) return; }
         await sleep(600);
       }
       const [a, b] = S.teams;
@@ -6962,9 +7124,43 @@ function runRemoteTv(CH, store) {
     DIR.pre.push([i >= 0 ? L('fixYes', { ans: S.q.answers[i].t, n: l.name }) : L('fixNo', { n: l.name }), i >= 0 ? 'happy' : 'x']);
     DIR.n++; setTimeout(dirKick, 0); render();
   }
-  function buzzBefore() { return buzzActive() && ['faceoff', 'play', 'steal'].includes(S.phase) ? { timeUp: DIR.timeUp || null, phase: S.phase, turn: S.fo ? S.fo.turn : null, tries: S.fo ? S.fo.tries.length : 0, control: S.control, who: DIR.typer ? DIR.typer.name : (S.ask && S.ask.name) || '' } : null; }
+  /* who did what tonight, for the end-of-night awards (kept in the game state, so Undo takes it back too) */
+  function stat(pid, k, n = 1) {
+    if (!pid) return;
+    act(s => {
+      if (!s.stats || s.stats.gid !== s.gid) s.stats = { gid: s.gid, p: {} };
+      const p = s.stats.p[pid] = s.stats.p[pid] || { n: '', pts: 0, top: 0, found: 0, miss: 0, first: 0, guess: 0, steal: 0 };
+      p[k] = (p[k] || 0) + n; p.n = nmOf(pid) || p.n;
+    }, { noUndo: true });
+  }
+  function awards() {
+    const ps = Object.entries(S.stats && S.stats.gid === S.gid ? S.stats.p : {});
+    if (ps.length < 2) return [];
+    const pl = (x, one, many) => `${x} ${x === 1 ? one : many}`;
+    const defs = [
+      ['pts', 'Top Scorer', '🏆', x => pl(x, 'point found', 'points found')],
+      ['top', 'Number One Hunter', '🥇', x => pl(x, 'top answer', 'top answers')],
+      ['first', 'Fastest Finger', '⚡', x => pl(x, 'first buzz', 'first buzzes')],
+      ['guess', 'Mind Reader', '🔮', x => pl(x, 'number one guess', 'number one guesses')],
+      ['steal', 'Master Thief', '🦝', x => pl(x, 'steal', 'steals')],
+      ['miss', 'Bravest Guesser', '🎲', x => pl(x, 'bold guess', 'bold guesses')],
+    ];
+    const out = [], given = new Set();
+    for (const [k, title, icon, why] of defs) {
+      const c = ps.filter(([, p]) => (p[k] || 0) > 0).sort((a, b) => b[1][k] - a[1][k]);
+      const pick = c.find(([pid]) => !given.has(pid)); if (!pick) continue;
+      given.add(pick[0]); out.push({ pid: pick[0], n: pick[1].n, title, icon, why: why(pick[1][k]) });
+    }
+    return out.slice(0, 5);
+  }
+  const joinNames = l => l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+  function buzzBefore() { return buzzActive() && ['faceoff', 'play', 'steal'].includes(S.phase) ? { pid: DIR.typer ? DIR.typer.pid : (S.ask && S.ask.pids && S.ask.pids.length === 1 ? S.ask.pids[0] : S.lastBy || null), timeUp: DIR.timeUp || null, phase: S.phase, turn: S.fo ? S.fo.turn : null, tries: S.fo ? S.fo.tries.length : 0, control: S.control, who: DIR.typer ? DIR.typer.name : (S.ask && S.ask.name) || '' } : null; }
   function buzzAfter(b, r, i) {
     if (!b || r === null || r === undefined) return;
+    if (b.pid && S.q && !b.timeUp) {
+      if (r === 'strike') stat(b.pid, 'miss');
+      else if (i >= 0) { stat(b.pid, 'found'); stat(b.pid, 'pts', S.q.answers[i].p); if (i === 0) stat(b.pid, 'top'); if (b.phase === 'steal') stat(b.pid, 'steal'); }
+    }
     if (S.timer && S.timer.label === 'Answer') act(s => Engine.timerClear(s), { noUndo: true });
     if (!DIR.quiet && b.timeUp) buzzReact(b, r, i);   // out of time: "Time's up", never "not on the board"
     else if (!DIR.quiet) {
@@ -7040,7 +7236,8 @@ function runRemoteTv(CH, store) {
       DIR.pre.push([L('chalYes', { ans: S.q.answers[i].t, n: c.name }), 'happy']);
     } else {
       act(s => { s.chal = null; }, { noUndo: true });
-      DIR.pre.push([L('chalNo', { n: c.name }), 'x']);
+      const ph = DIR.chal && DIR.chal.snap ? DIR.chal.snap.phase : S.phase;   // what a turned-down challenge means depends on when it came
+      DIR.pre.push([L(ph === 'steal' ? 'chalNoSteal' : ph === 'faceoff' ? 'chalNoFo' : 'chalNo', { n: c.name }), 'x']);
     }
     DIR.chal = null; DIR.n++; setTimeout(dirKick, 0); render();
   }
@@ -7120,6 +7317,56 @@ function runRemoteTv(CH, store) {
     // laptop
     set(row('Laptop stays awake'), 'wakeLock' in navigator ? 'ok' : 'warn', 'wakeLock' in navigator ? 'This browser keeps the screen on during the game' : 'This browser can\'t keep the screen on: set the laptop to never sleep while plugged in.');
     if (BATT) set(row('Laptop power'), BATT.charging ? 'ok' : 'warn', BATT.charging ? 'Plugged in' : 'On battery: plug it in.');
+  }
+
+  /* ---------- rehearsal: pretend players who play from inside this window, so the host can try a whole
+     show alone before guests arrive. They answer, buzz, steal and play Fast Money like real phones. ---------- */
+  var REH = { on: false, bots: [], done: {}, t: 0 };
+  window.__feudTest = (what, x) => typeof window.__feudFast !== 'number' ? null : what === 'act' ? onPhoneAct(x) : what === 'reh' ? rehearse(x) : null;   // tests only
+  window.__feudDbg = () => ({ running: DIR.running && DIR.running.key, done: [...DIR.done].slice(-4), paused: DIR.paused, timer: S.timer, dupN: S.fm && S.fm.dupN, now: Date.now() });   // for tests
+  function isBot(pid) { return /^bot\d/.test(pid || ''); }
+  function rehearse(on) {
+    if (on && !isOnline()) { toast('Rehearsal needs the online phones setup.'); return; }
+    REH.on = !!on; REH.done = {};
+    const names = [['Pretend Pat', 0], ['Pretend Sam', 1], ['Pretend Lou', 0], ['Pretend Max', 1]];
+    ONL.roster = ONL.roster.filter(p => !isBot(p.pid));
+    REH.bots = on ? names.map(([n, team], i) => ({ pid: 'bot' + i, name: n, team, av: null, online: true })) : [];
+    ONL.roster = ONL.roster.concat(REH.bots);
+    clearInterval(REH.t); if (on) REH.t = setInterval(botTick, 400);
+    toast(on ? 'Rehearsal: 4 pretend players joined. Start the show and watch them play. Real phones can join too.' : 'Rehearsal over: the pretend players left.', 5000);
+    netRefresh(); updateNetStat(); refreshPlayersModal(); render();
+  }
+  function botAnswer(q, hitRate) {
+    const wrong = ['Banana phone', 'A goat', 'Pizza', 'Socks', 'My uncle', 'Spaghetti', 'Tuesday'];
+    const open = q.answers.map((a, i) => i).filter(i => !(S.q === q && S.rev && S.rev[i]));
+    if (open.length && Math.random() < hitRate) { const tot = open.reduce((n, i) => n + q.answers[i].p + 4, 0); let r = Math.random() * tot; for (const i of open) { r -= q.answers[i].p + 4; if (r <= 0) return q.answers[i].t; } }
+    return wrong[Math.floor(Math.random() * wrong.length)];
+  }
+  function botTick() {
+    if (!REH.on || !ONL.connected) return;
+    const v = phoneView();
+    const later = (key, ms, f) => { if (REH.done[key]) return; REH.done[key] = 1; setTimeout(() => { if (REH.on) f(); }, ms * FAST()); };
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    for (const b of REH.bots) {
+      const go = (a, x) => onPhoneAct(Object.assign({ t: 'act', a, pid: b.pid, name: b.name, team: b.team, mid: 'r' + Math.random().toString(36).slice(2) }, x || {}));
+      const fo = v.fo;
+      if (fo && fo.up && fo.up[b.team] === b.pid) {
+        if (fo.ready && !fo.ready[b.team] && !fo.first && !fo.open) later(b.pid + 'fy' + fo.key, rnd(800, 1800), () => go('foyes', { key: fo.key }));
+        if (fo.open && !fo.first) later(b.pid + 'bz' + fo.key + (S.fo && S.fo.tries ? S.fo.tries.length : 0) + ':' + (S.fo && S.fo.openAt || ''), rnd(600, 2600), () => go('buzz', { key: fo.key }));
+      }
+      if (v.pp && v.pp.pid === b.pid) later('pp' + S.gid + S.ri, rnd(1200, 2500), () => go(Math.random() < .85 ? 'play' : 'pass'));
+      const a = v.ask;
+      if (a && a.kind === 'practice') later(b.pid + 'pr' + a.key, rnd(800, 3000), () => go('ans', { key: a.key, text: 'Blue' }));
+      else if (a && !a.oral && ((a.pids || []).includes(b.pid) || (a.kind === 'steal' && a.team === b.team)) && S.q) {
+        const q = S.q, rate = a.kind === 'steal' ? .5 : a.kind === 'fo' ? .7 : .62;
+        later('ans' + a.key, rnd(1800, 4200), () => { if (S.ask && S.ask.key === a.key) go('ans', { key: a.key, text: botAnswer(q, rate) }); });
+      }
+      if (v.fmVol && v.fmVol.team === b.team) later(b.pid + 'vol' + S.gid, rnd(1000, 4000), () => go('fmvol'));
+      if (v.fm && v.phase === 'fm-play' && v.fm.players[v.fm.p] === b.pid && v.fm.cur >= 0) { const cur = v.fm.cur, q = S.fm.qs[cur]; later('fm' + S.gid + v.fm.p + ':' + cur + ':' + (v.fm.dupN || 0), rnd(1500, 3200), () => { const taken = v.fm.p === 1 ? S.fm.picks[0][cur] : -1, qq = Object.assign({}, q, { answers: q.answers.filter((x, i) => i !== taken) }); go('fm', { q: cur, text: botAnswer(qq.answers.length ? qq : q, .72) }); }); }
+      if (v.fm && v.fm.callBack && v.fm.players[1] === b.pid) later('fmh' + S.gid, rnd(2000, 4000), () => go('fmhere'));
+      if (v.side && v.phase === 'play' && b.team !== S.control && Math.random() < .5) later(b.pid + 'idea' + v.side.key, rnd(2000, 9000), () => go('idea', { text: botAnswer(S.q, .5) }));
+      if (v.side && (v.phase === 'faceoff' || v.phase === 'play') && !(fo && fo.up && fo.up[b.team] === b.pid)) later(b.pid + 'guess' + v.side.key, rnd(2500, 12000), () => { if (Math.random() < .6 && S.q) go('guess', { text: botAnswer(S.q, .5) }); });
+    }
   }
 
   applyHostTheme(); if (hostStart()) { render(); broadcast(); initNet(); onlineConnect(); } else render(); Sound.setEdition(S.phase === 'setup' ? settings.edition : S.ed);
