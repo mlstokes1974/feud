@@ -1,11 +1,8 @@
-name = "feud-relay"
+name = "survey-party"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
 workers_dev = true
-routes = [
-  { pattern = "gamefactories.net/survey-party*", zone_name = "gamefactories.net" },
-  { pattern = "gamefactories.net/feud*", zone_name = "gamefactories.net" },   # old address: forwards to /survey-party
-]
+# routes are added back once the new Worker is live (moved from feud-relay)
 
 # the game pages: public/survey-party/... is served at /survey-party/... (gamefactories.net and the workers.dev address)
 [assets]

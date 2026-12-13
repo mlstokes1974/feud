@@ -38,7 +38,7 @@ export default {
     if (pre === 'feud' && !isApi) return Response.redirect(url.origin + '/survey-party' + (path === '/' ? '/' : path) + url.search, 301);
     if (path === '/' && pre) return Response.redirect(url.origin + '/' + pre + '/', 301);
     if (path === '/' || path === '/health') {
-      return json({ ok: true, app: 'feud-relay', version: 2 });
+      return json({ ok: true, app: 'survey-party', version: 2 });
     }
     if (path === '/say' && request.method === 'POST') return say(request, env, ctx);
     const pm = path.match(/^\/pair\/([A-Za-z]{4})$/);
