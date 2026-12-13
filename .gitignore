@@ -1,2 +1,5 @@
 node_modules/
 .wrangler/
+relay/wrangler.local.toml
+relay/node_modules
+relay/.wrangler

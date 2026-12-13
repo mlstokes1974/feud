@@ -1,6 +1,13 @@
 name = "feud-relay"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
+workers_dev = true
+routes = [{ pattern = "gamefactories.net/feud*", zone_name = "gamefactories.net" }]
+
+# the game pages: public/feud/... is served at /feud/... (gamefactories.net/feud and the workers.dev address)
+[assets]
+directory = "./public"
+html_handling = "auto-trailing-slash"
 
 [[durable_objects.bindings]]
 name = "ROOMS"

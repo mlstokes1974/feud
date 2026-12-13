@@ -4,10 +4,18 @@
  *   wss://<worker>/room/ABCD?role=host&key=<secret>      the game (TV laptop)
  *   wss://<worker>/room/ABCD?role=phone&pid=<id>         a player's phone
  *
- * The relay never sees questions or answers. It only passes along:
+ *   wss://<worker>/room/ABCD?role=tv&key=<tvkey>         a TV showing the board in its own browser
+ *   wss://<worker>/pair/WXYZ?role=tvwait                 a TV waiting to be paired (shows WXYZ on screen)
+ *   POST https://<worker>/pair/WXYZ  {room, key}         the host pairs that TV with its room
+ *
+ * Phones never get questions or answers. The relay passes along:
  *   host  -> phones : the "view" (what phones should show: whose turn, buzzers open, team names…)
  *   phone -> host   : joins and taps (buzz, play/pass, Fast Money typing)
+ *   host  -> TVs    : the board state and sound cues (only to TVs the host paired, with its TV key)
  * and keeps the room's player list (roster) so the TV and phones can show who has joined.
+ *
+ * The same worker serves the game pages (public/feud/…) at gamefactories.net/feud.
+ * Every API path also works with a /feud prefix.
  */
 
 const CODE_RE = /^[A-Z]{4}$/;
@@ -18,10 +26,19 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors() });
-    if (url.pathname === '/' || url.pathname === '/health') {
-      return json({ ok: true, app: 'feud-relay', version: 1 });
+    const path = url.pathname.replace(/^\/feud(?=\/|$)/, '') || '/';
+    if (path === '/' && url.pathname.startsWith('/feud')) return Response.redirect(url.origin + '/feud/', 301);
+    if (path === '/' || path === '/health') {
+      return json({ ok: true, app: 'feud-relay', version: 2 });
     }
-    const m = url.pathname.match(/^\/room\/([A-Za-z]{4})$/);
+    const pm = path.match(/^\/pair\/([A-Za-z]{4})$/);
+    if (pm) {
+      const stub = env.ROOMS.get(env.ROOMS.idFromName('pair:' + pm[1].toUpperCase()));
+      if (request.method === 'POST') return stub.fetch(new Request('https://room/pair/deliver', { method: 'POST', body: await request.text() }));
+      if (request.headers.get('Upgrade') !== 'websocket') return json({ ok: false, error: 'websocket only' }, 400);
+      return stub.fetch(request);
+    }
+    const m = path.match(/^\/room\/([A-Za-z]{4})$/);
     if (!m) return json({ ok: false, error: 'not found' }, 404);
     const code = m[1].toUpperCase();
     if (request.headers.get('Upgrade') !== 'websocket') {
@@ -47,6 +64,15 @@ export class Room {
       const hostOnline = this.sockets('host').length > 0;
       return json({ ok: true, exists: !!hostKey, hostOnline });
     }
+    if (url.pathname === '/pair/deliver') {
+      // the host typed this TV's code: hand the TV its room and key
+      let d = {}; try { d = JSON.parse(await request.text()); } catch (e) { }
+      const room = String(d.room || '').toUpperCase(), key = String(d.key || '').slice(0, 64);
+      if (!CODE_RE.test(room) || key.length < 8) return json({ ok: false, error: 'bad pairing' }, 400);
+      const tvs = this.sockets('tvwait'), msg = JSON.stringify({ t: 'paired', room, key });
+      for (const ws of tvs) { try { ws.send(msg); } catch (e) { } }
+      return json({ ok: true, delivered: tvs.length });
+    }
     const role = url.searchParams.get('role');
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
@@ -67,6 +93,8 @@ export class Room {
       for (const ws of this.sockets('host')) { try { ws.close(4002, 'replaced'); } catch (e) { } }
       this.ctx.acceptWebSocket(server, ['host']);
       server.serializeAttachment({ role: 'host' });
+      for (const s of this.sockets('tv')) { try { s.send('{"t":"host","on":true}'); } catch (e) { } }
+      server.send(JSON.stringify({ t: 'tvs', n: this.sockets('tv').length }));
       server.send(JSON.stringify({ t: 'roster', players: await this.roster() }));
       await this.touch();
       await this.pushRoster(); // phones learn the host is back
@@ -91,6 +119,33 @@ export class Room {
       const locked = !!(await this.ctx.storage.get('locked'));
       server.send(JSON.stringify({ t: 'hello', locked, exists: !!hostKey, hostOnline: this.sockets('host').length > 0, you: me ? { pid, ...me } : { pid }, view, players: await this.roster() }));
       if (me) await this.pushRoster();
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    if (role === 'tvwait') {
+      // one TV per pairing code; a second TV that picked the same code is told to pick another
+      if (this.sockets('tvwait').length) {
+        this.ctx.acceptWebSocket(server, ['reject']);
+        server.send('{"t":"taken"}'); server.close(4001, 'code taken');
+        return new Response(null, { status: 101, webSocket: client });
+      }
+      this.ctx.acceptWebSocket(server, ['tvwait']);
+      server.serializeAttachment({ role: 'tvwait' });
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    if (role === 'tv') {
+      const key = (url.searchParams.get('key') || '').slice(0, 64);
+      const tvKey = await this.ctx.storage.get('tvKey');
+      if (!tvKey || key !== tvKey) {
+        this.ctx.acceptWebSocket(server, ['reject']);
+        server.send('{"t":"badkey"}'); server.close(4003, 'not paired');
+        return new Response(null, { status: 101, webSocket: client });
+      }
+      this.ctx.acceptWebSocket(server, ['tv']);
+      server.serializeAttachment({ role: 'tv' });
+      server.send(JSON.stringify({ t: 'hello', hostOnline: this.sockets('host').length > 0 }));
+      this.toHost({ t: 'tvs', n: this.sockets('tv').length });
+      await this.touch();
       return new Response(null, { status: 101, webSocket: client });
     }
     return json({ ok: false, error: 'bad role' }, 400);
@@ -131,7 +186,28 @@ export class Room {
     const a = ws.deserializeAttachment() || {};
     if (d.t === 'ping') { ws.send('{"t":"pong"}'); return; }
 
+    if (a.role === 'tv') {
+      // the TV says hello (so the host knows it's there and resends the board) or forwards a key press
+      if (d.t === 'tvhello' || d.t === 'key') this.toHost(d.t === 'key' ? { t: 'tvkey', key: String(d.key || '').slice(0, 20), ctrl: !!d.ctrl, shift: !!d.shift } : { t: 'tvhello' });
+      return;
+    }
+
     if (a.role === 'host') {
+      if (d.t === 'tv') {
+        // board state or a sound cue for the TVs
+        const msg = JSON.stringify({ t: 'tv', m: d.m });
+        for (const s of this.sockets('tv')) { try { s.send(msg); } catch (e) { } }
+        return;
+      }
+      if (d.t === 'tvkey') {
+        const key = String(d.key || '').slice(0, 64);
+        if (key.length >= 8 && key !== await this.ctx.storage.get('tvKey')) {
+          await this.ctx.storage.put('tvKey', key);
+          for (const s of this.sockets('tv')) { try { s.send('{"t":"badkey"}'); s.close(4003, 'unpaired'); } catch (e) { } }
+        }
+        this.toHost({ t: 'tvs', n: this.sockets('tv').length });
+        return;
+      }
       if (d.t === 'view') {
         // what phones should show; sent to every phone as is
         await this.ctx.storage.put('view', d.view || null);
@@ -213,13 +289,15 @@ export class Room {
       if (players[a.pid]) { players[a.pid].seen = Date.now(); await this.ctx.storage.put('players', players); }
     }
     if (a.role === 'phone' || a.role === 'host') await this.pushRoster(ws);
+    if (a.role === 'tv') this.toHost({ t: 'tvs', n: this.sockets('tv').filter(s => s !== ws).length });
+    if (a.role === 'host') { const m = '{"t":"host","on":false}'; for (const s of this.sockets('tv')) { if (s !== ws) try { s.send(m); } catch (e) { } } }
   }
 
   async webSocketError(ws) { await this.webSocketClose(ws); }
 }
 
 function clean(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 18); }
-function cors() { return { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': '*' }; }
+function cors() { return { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': '*' }; }
 function json(obj, status = 200) { return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', ...cors() } }); }
 
 function freeAvatar(players, pid) {
