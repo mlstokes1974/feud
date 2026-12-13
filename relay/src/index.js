@@ -22,8 +22,11 @@ const CODE_RE = /^[A-Z]{4}$/;
 const AV_COUNT = 24; // avatars per edition; players keep an index, unique across the room
 const IDLE_MS = 24 * 60 * 60 * 1000; // rooms clean themselves up a day after the last activity
 
+const TTS_MODEL = '@cf/deepgram/aura-2-en', TTS_VOICE = 'arcas';   // Buzz's voice (the robot effect is added on the TV)
+const TTS_DAY_LINES = 1500, TTS_DAY_CHARS = 150000;                 // per room per day, so a leaked key can't run up a bill
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors() });
     const path = url.pathname.replace(/^\/feud(?=\/|$)/, '') || '/';
@@ -31,6 +34,7 @@ export default {
     if (path === '/' || path === '/health') {
       return json({ ok: true, app: 'feud-relay', version: 2 });
     }
+    if (path === '/say' && request.method === 'POST') return say(request, env, ctx);
     const pm = path.match(/^\/pair\/([A-Za-z]{4})$/);
     if (pm) {
       const stub = env.ROOMS.get(env.ROOMS.idFromName('pair:' + pm[1].toUpperCase()));
@@ -63,6 +67,17 @@ export class Room {
       const hostKey = await this.ctx.storage.get('hostKey');
       const hostOnline = this.sockets('host').length > 0;
       return json({ ok: true, exists: !!hostKey, hostOnline });
+    }
+    if (url.pathname === '/tts-auth') {
+      // a voice line for this room: only the game (host key) or its paired TV (TV key) may ask, within a daily allowance
+      let d = {}; try { d = JSON.parse(await request.text()); } catch (e) { }
+      const key = String(d.key || ''), [hostKey, tvKey] = await Promise.all([this.ctx.storage.get('hostKey'), this.ctx.storage.get('tvKey')]);
+      if (!key || (key !== hostKey && key !== tvKey)) return json({ ok: false, error: 'not allowed' }, 403);
+      const day = new Date().toISOString().slice(0, 10);
+      let u = (await this.ctx.storage.get('tts')) || {}; if (u.day !== day) u = { day, lines: 0, chars: 0 };
+      if (u.lines >= TTS_DAY_LINES || u.chars >= TTS_DAY_CHARS) return json({ ok: false, error: 'daily voice limit reached' }, 429);
+      u.lines++; u.chars += Math.max(0, +d.chars || 0); await this.ctx.storage.put('tts', u);
+      return json({ ok: true });
     }
     if (url.pathname === '/pair/deliver') {
       // the host typed this TV's code: hand the TV its room and key
@@ -188,6 +203,7 @@ export class Room {
 
     if (a.role === 'tv') {
       // the TV says hello (so the host knows it's there and resends the board) or forwards a key press
+      if (d.t === 'said') { this.toHost({ t: 'said', id: String(d.id || '').slice(0, 40), fail: !!d.fail }); return; }
       if (d.t === 'tvhello' || d.t === 'key') this.toHost(d.t === 'key' ? { t: 'tvkey', key: String(d.key || '').slice(0, 20), ctrl: !!d.ctrl, shift: !!d.shift } : { t: 'tvhello' });
       return;
     }
@@ -297,7 +313,7 @@ export class Room {
 }
 
 function clean(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 18); }
-function cors() { return { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': '*' }; }
+function cors() { return { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': '*', 'Access-Control-Expose-Headers': 'X-Cache' }; }
 function json(obj, status = 200) { return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', ...cors() } }); }
 
 function freeAvatar(players, pid) {
@@ -305,4 +321,29 @@ function freeAvatar(players, pid) {
   const free = [...Array(AV_COUNT).keys()].filter(i => !used.has(i));
   const from = free.length ? free : [...Array(AV_COUNT).keys()];
   return from[Math.floor(Math.random() * from.length)];
+}
+
+/* Buzz's voice: text -> speech (MP3), cached so a line that's said again costs nothing */
+async function say(request, env, ctx) {
+  let d = {}; try { d = await request.json(); } catch (e) { }
+  const room = String(d.room || '').toUpperCase();
+  const text = String(d.text || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400);
+  if (!CODE_RE.test(room) || !text) return json({ ok: false, error: 'bad request' }, 400);
+  const stub = env.ROOMS.get(env.ROOMS.idFromName(room));
+  const auth = await stub.fetch(new Request('https://room/tts-auth', { method: 'POST', body: JSON.stringify({ key: d.key, chars: text.length }) }));
+  if (!auth.ok) return new Response(auth.body, { status: auth.status, headers: { 'Content-Type': 'application/json', ...cors() } });
+  const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TTS_MODEL + TTS_VOICE + text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const cacheKey = new Request('https://feud-tts.cache/v1/' + hash);
+  const cache = caches.default;
+  const hit = await cache.match(cacheKey);
+  if (hit) return new Response(hit.body, { headers: { 'Content-Type': 'audio/mpeg', 'X-Cache': 'hit', ...cors() } });
+  if (!env.AI) return json({ ok: false, error: 'voice not set up' }, 503);
+  let audio;
+  try {
+    const r = await env.AI.run(TTS_MODEL, { text, speaker: TTS_VOICE, encoding: 'mp3' }, { returnRawResponse: true });
+    audio = await r.arrayBuffer();
+    if (!audio.byteLength) throw new Error('empty');
+  } catch (e) { return json({ ok: false, error: 'voice failed' }, 502); }
+  ctx.waitUntil(cache.put(cacheKey, new Response(audio, { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=2592000' } })));
+  return new Response(audio, { headers: { 'Content-Type': 'audio/mpeg', 'X-Cache': 'miss', ...cors() } });
 }

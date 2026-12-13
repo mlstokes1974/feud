@@ -42,6 +42,7 @@ input.code{font-family:'Anton',Impact,sans-serif;font-size:40px;letter-spacing:.
 .pp{display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px}
 .pp .btn{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:38px;letter-spacing:.05em;text-transform:uppercase;padding:18px}
 .pp .btn.pass{background:#2a4bb8;color:#fff;box-shadow:0 5px 0 #142a70}
+.fm-box .btn.pass{background:#2a4bb8;color:#fff;box-shadow:0 5px 0 #142a70;margin-top:10px}
 .roster{width:100%;max-width:360px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px 14px;text-align:left}
 .roster b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9fb0d9;margin-bottom:4px}
 .roster span{display:inline-block;margin:3px 6px 3px 0;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);font-weight:700;font-size:14px}
@@ -237,6 +238,11 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
       const f = v.test.first;
       return { k: `test|${v.test.key}|${v.test.open}|${f ? f.pid : ''}`, s: 'test' };
     }
+    // Buzz is hosting: it's my turn to type an answer, or I can challenge a no-match
+    const ask = v.ask;
+    if (ask && v.buzz && ((ask.pids || []).includes(mine) || (ask.kind === 'steal' && ask.team === me.team))) return { k: `ask|${ask.key}`, s: 'ask' };
+    const ch = v.chal;
+    if (ch && ch.pid === mine && (ch.state === 'open' || ch.state === 'pending')) return { k: `chal|${ch.key}|${ch.state}`, s: 'chal' };
     const fo = v.fo;
     if (fo && (v.phase === 'round-intro' || v.phase === 'faceoff')) {
       const up = fo.up && fo.up[me.team] === mine;
@@ -246,10 +252,10 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
     if (v.phase === 'playpass' && v.pp) return { k: `pp|${v.pp.pid}|${v.pp.team}`, s: 'playpass', mine: v.pp.pid === mine };
     if (v.fm && (v.phase === 'fm-intro' || v.phase === 'fm-play' || v.phase === 'fm-reveal')) {
       const slot = v.fm.players ? v.fm.players.indexOf(mine) : -1;
-      if (slot >= 0 && v.phase === 'fm-play' && v.fm.p === slot) return { k: `fmplay|${v.fm.p}|${v.fm.cur}|${v.fm.done}`, s: 'fmplay', slot };
+      if (slot >= 0 && v.phase === 'fm-play' && v.fm.p === slot) return { k: `fmplay|${v.fm.p}|${v.fm.cur}|${v.fm.done}|${v.fm.dupN || 0}`, s: 'fmplay', slot };
       return { k: `fm|${v.phase}|${v.fm.p}|${slot}|${(v.fm.names || []).join()}`, s: 'fm', slot };
     }
-    return { k: `watch|${v.phase}|${v.label || ''}|${v.playing}|${v.steal}|${(v.scores || []).join()}|${v.winner}|${locked}|${(v.avatars || []).map(a => a[0]).join('')}|${players.map(p => p.pid + p.av + p.team + p.name + p.online).join(',')}`, s: 'watch' };
+    return { k: `watch|${v.ask ? v.ask.key + v.ask.name : ''}|${v.phase}|${v.label || ''}|${v.playing}|${v.steal}|${(v.scores || []).join()}|${v.winner}|${locked}|${(v.avatars || []).map(a => a[0]).join('')}|${players.map(p => p.pid + p.av + p.team + p.name + p.online).join(',')}`, s: 'watch' };
   }
 
   function render(force) {
@@ -324,12 +330,38 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
             ${fo.upNames ? vsLine(fo) : ''}`;
         } else {
           m.innerHTML = `<div class="kick">Face-off</div>${fo.upNames && !first ? vsLine(fo, true) : ''}
-            ${first ? (iFirst ? `<h1 class="flash">You're first!</h1><p style="font-size:22px">Say your answer out loud!</p>` : `<h1 style="color:#9fb0d9">${esc(fo.firstName || 'The other player')} buzzed first</h1>`) : ''}
+            ${first ? (iFirst ? `<h1 class="flash">You're first!</h1><p style="font-size:22px">${v.buzz ? 'Get ready to type your answer…' : 'Say your answer out loud!'}</p>` : `<h1 style="color:#9fb0d9">${esc(fo.firstName || 'The other player')} buzzed first</h1>`) : ''}
             ${first ? '' : `<button class="buzz ${open ? 'live' : ''}" id="bz" ${open ? '' : 'disabled'}>Buzz!</button>
             <p>${open ? 'Buzz in as soon as you know an answer!' : 'Get ready… the buzzer unlocks when the host reads the question.'}</p>`}`;
           if (iFirst && !prev.includes('|' + pid + '|')) { playBuzz(); buzzMe([80, 40, 160]); }
           if (!first) wireBuzz(fo.key);
         }
+        break;
+      }
+      case 'ask': {
+        const a = v.ask, steal = a.kind === 'steal';
+        if (!prev.startsWith('ask|')) buzzMe([120, 60, 120]);
+        if (sentAsk[a.key]) { m.innerHTML = `<h1>Sent!</h1><p style="font-size:24px">“${esc(sentAsk[a.key])}”</p><p>Watch the TV…</p>`; break; }
+        m.innerHTML = `<div class="kick">${esc(a.kind === 'fo' ? 'Face-off' : steal ? 'Steal!' : v.label || 'Your turn')}</div>
+          <h1 class="gold">${steal ? 'Steal it!' : "You're up!"}</h1>
+          <p>${steal ? 'Agree on one answer with your team. The first answer sent counts.' : 'Type your answer and send it.'}</p>
+          <input id="aa" maxlength="40" placeholder="Your answer" autocomplete="off" autocapitalize="words" enterkeyhint="send">
+          <button class="btn" id="as">Send answer</button>`;
+        const inp = $('#aa'), go = () => { const t = inp.value.trim(); if (!t) return; sentAsk[a.key] = t; send({ t: 'act', a: 'ans', key: a.key, text: t }); buzzMe(25); render(true); };
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+        $('#as').onclick = go; setTimeout(() => inp.focus(), 60);
+        break;
+      }
+      case 'chal': {
+        const c = v.chal;
+        if (c.state === 'pending') { m.innerHTML = `<div class="kick">Challenge</div><h1>Sent to the host!</h1><p>They're deciding if “${esc(c.text)}” counts…</p>`; break; }
+        if (!prev.startsWith('chal|')) buzzMe([60, 40, 60]);
+        m.innerHTML = `<div class="kick">Not on the board</div><h1>“${esc(c.text)}”</h1><p>Think it should count?</p>
+          <button class="btn" id="ch">⚑ Challenge</button><p class="small" id="chl"></p>`;
+        const end = Date.now() + (c.left || 0) * 1000;
+        const tk = () => { const el = $('#chl'); if (!el) return; const sl = Math.ceil((end - Date.now()) / 1000); if (sl <= 0) { m.innerHTML = '<h1>Watch the TV</h1>' + scoreHtml(); return; } el.textContent = sl + ' s to challenge'; setTimeout(tk, 250); };
+        tk();
+        $('#ch').onclick = () => { send({ t: 'act', a: 'chal', key: c.key }); $('#ch').disabled = true; $('#ch').textContent = 'Sent!'; };
         break;
       }
       case 'pp': {
@@ -365,7 +397,7 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
         else if (v.phase === 'final') h = v.winner === -1 ? `<h1 class="gold">It's a tie!</h1>` : `<div class="kick">And the winner is</div><h1 class="gold">${esc(teamName(v.winner))}</h1><p>${v.winner === me.team ? 'Your team won! 🎉' : 'Great game!'}</p>`;
         else if (v.phase === 'round-end') h = `<div class="kick">${esc(v.label || '')}</div><h1>Round over</h1>`;
         else if (v.steal !== null && v.steal !== undefined && v.phase === 'steal') h = `<div class="kick">Steal!</div><h1>${esc(teamName(v.steal))}</h1><p>${v.steal === me.team ? 'Huddle up: agree on one answer to steal the points!' : 'Fingers crossed…'}</p>`;
-        else if (v.playing !== null && v.playing !== undefined) h = `<div class="kick">${esc(v.label || '')}</div><h1>${esc(teamName(v.playing))} is playing</h1><p>${v.playing === me.team ? 'Your team is up: answer when the host gets to you.' : 'Listen in: you might get to steal!'}</p>`;
+        else if (v.playing !== null && v.playing !== undefined) h = `<div class="kick">${esc(v.label || '')}</div><h1>${esc(teamName(v.playing))} is playing</h1><p>${v.ask && v.ask.name && v.ask.team === v.playing ? `${esc(v.ask.name)} is answering.` : v.playing === me.team ? (v.buzz ? 'Wait for Buzz to call your name.' : 'Your team is up: answer when the host gets to you.') : 'Listen in: you might get to steal!'}</p>`;
         else h = `<div class="kick">${esc(v.label || '')}</div><h1>Watch the TV</h1>`;
         m.innerHTML = h + scoreHtml() + rosterHtml(me.team) + (locked ? '<p class="small">🔒 Teams are locked for this game.</p>' : `<button class="link" id="leave">Change name or team</button>`);
         if ($('#leave')) $('#leave').onclick = () => { if (confirm('Leave this team? You can join again right away.')) { send({ t: 'leave' }); me = null; render(true); } };
@@ -403,21 +435,23 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
   }
 
   // ---------- Fast Money typing ----------
-  const sentByQ = {};
+  const sentByQ = {}, sentAsk = {}; let fmDupSeen = 0;
   function drawFM() {
     const v = view, fm = v.fm, m = $('#main');
     if (fm.done || fm.cur < 0) { m.innerHTML = `<h1 class="gold">Time's up!</h1><p>Watch the TV for your answers.</p>`; return; }
     const keyQ = fm.p + ':' + fm.cur;
+    const dup = (fm.dupN || 0) !== fmDupSeen; fmDupSeen = fm.dupN || 0; if (dup) delete sentByQ[keyQ];
     m.innerHTML = `<div class="fm-box"><div class="kick">Fast Money · Player ${fm.p + 1}</div>
       <div class="clock" id="clk"></div>
       <div class="fm-q">Question ${fm.cur + 1} of ${fm.n}</div>
-      <p class="small">Listen to the host, then type your answer.</p>
+      <p class="small ${dup ? 'err' : ''}">${dup ? 'Already said! Type a different answer.' : 'Listen to the host, then type your answer.'}</p>
       <input id="fa" maxlength="40" placeholder="Your answer" autocomplete="off" autocapitalize="words" enterkeyhint="send" value="${esc(sentByQ[keyQ] || '')}">
-      <button class="btn" id="fs">Send answer</button>
+      <button class="btn" id="fs">Send answer</button>${v.buzz ? '<button class="btn pass" id="fpass">Pass</button>' : ''}
       <div class="fm-sent">${Array.from({ length: fm.n }, (_, i) => `<span class="n">${i + 1}</span><span class="${i === fm.cur ? 'cur' : ''}">${esc(sentByQ[fm.p + ':' + i] || (fm.answered && fm.answered[i] ? '✓' : ''))}</span>`).join('')}</div></div>`;
     const inp = $('#fa'), go = () => { const t = inp.value.trim(); if (!t) return; sentByQ[keyQ] = t; send({ t: 'act', a: 'fm', q: fm.cur, text: t }); $('#fs').textContent = 'Sent ✓'; $('#fs').disabled = true; buzzMe(25); };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     $('#fs').onclick = go;
+    if ($('#fpass')) $('#fpass').onclick = () => { send({ t: 'act', a: 'fmpass', q: fm.cur }); $('#fpass').disabled = true; };
     setTimeout(() => inp.focus(), 50);
     tick();
   }
