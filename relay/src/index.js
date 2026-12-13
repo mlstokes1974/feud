@@ -333,7 +333,7 @@ async function say(request, env, ctx) {
   const auth = await stub.fetch(new Request('https://room/tts-auth', { method: 'POST', body: JSON.stringify({ key: d.key, chars: text.length }) }));
   if (!auth.ok) return new Response(auth.body, { status: auth.status, headers: { 'Content-Type': 'application/json', ...cors() } });
   const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TTS_MODEL + TTS_VOICE + text)))].map(b => b.toString(16).padStart(2, '0')).join('');
-  const cacheKey = new Request('https://feud-tts.cache/v1/' + hash);
+  const cacheKey = new Request('https://feud-tts.cache/v2/' + hash);   // v2: v1 could hold cached error replies
   const cache = caches.default;
   const hit = await cache.match(cacheKey);
   if (hit) return new Response(hit.body, { headers: { 'Content-Type': 'audio/mpeg', 'X-Cache': 'hit', ...cors() } });
@@ -342,8 +342,14 @@ async function say(request, env, ctx) {
   try {
     const r = await env.AI.run(TTS_MODEL, { text, speaker: TTS_VOICE, encoding: 'mp3' }, { returnRawResponse: true });
     audio = await r.arrayBuffer();
-    if (!audio.byteLength) throw new Error('empty');
-  } catch (e) { return json({ ok: false, error: 'voice failed' }, 502); }
+    // only real MP3 audio counts (an error comes back as JSON, e.g. when the daily AI allowance is used up)
+    const b = new Uint8Array(audio.slice(0, 3)), isMp3 = (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
+    if (!r.ok || !isMp3) {
+      const msg = new TextDecoder().decode(audio.slice(0, 400));
+      const limit = r.status === 429 || /4006|daily free alloc|neurons/i.test(msg);
+      return json({ ok: false, error: limit ? 'voice limit' : 'voice failed' }, limit ? 429 : 502);
+    }
+  } catch (e) { const limit = /4006|daily free alloc|429/i.test(String(e && e.message)); return json({ ok: false, error: limit ? 'voice limit' : 'voice failed' }, limit ? 429 : 502); }
   ctx.waitUntil(cache.put(cacheKey, new Response(audio, { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=2592000' } })));
   return new Response(audio, { headers: { 'Content-Type': 'audio/mpeg', 'X-Cache': 'miss', ...cors() } });
 }
