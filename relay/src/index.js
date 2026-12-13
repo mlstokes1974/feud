@@ -65,6 +65,8 @@ export class Room {
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env;
+    // keep-alive pings are answered without waking the room (saves free-plan time; "seen" is updated by real messages)
+    try { this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}')); } catch (e) { }
   }
 
   async fetch(request) {
@@ -204,7 +206,8 @@ export class Room {
 
   async pushRoster(gone) {
     const locked = !!(await this.ctx.storage.get('locked'));
-    const msg = JSON.stringify({ t: 'roster', players: await this.roster(gone), locked, hostOnline: this.sockets('host').filter(ws => ws !== gone).length > 0 });
+    const banned = (await this.ctx.storage.get('banned')) || {};
+    const msg = JSON.stringify({ t: 'roster', players: await this.roster(gone), locked, hostOnline: this.sockets('host').filter(ws => ws !== gone).length > 0, banned: Object.entries(banned).map(([pid, name]) => ({ pid, name })) });
     for (const ws of this.ctx.getWebSockets()) { if (ws === gone) continue; try { ws.send(msg); } catch (e) { } }
   }
 
@@ -230,6 +233,7 @@ export class Room {
     if (a.role === 'tv') {
       // the TV says hello (so the host knows it's there and resends the board) or forwards a key press
       if (d.t === 'said') { this.toHost({ t: 'said', id: String(d.id || '').slice(0, 40), fail: !!d.fail }); return; }
+      if (d.t === 'tvsnd') { this.toHost({ t: 'tvsnd', on: !!d.on }); return; }
       if (d.t === 'tvhello' || d.t === 'key') this.toHost(d.t === 'key' ? { t: 'tvkey', key: String(d.key || '').slice(0, 20), ctrl: !!d.ctrl, shift: !!d.shift } : { t: 'tvhello' });
       return;
     }
@@ -262,6 +266,8 @@ export class Room {
         if (p) {
           if (d.t === 'kick') {
             delete players[d.pid];
+            // a removed player can't just join again from the same phone (the host can let them back in)
+            const banned = (await this.ctx.storage.get('banned')) || {}; banned[d.pid] = p.name; await this.ctx.storage.put('banned', banned);
             for (const s of this.sockets('phone')) if ((s.deserializeAttachment() || {}).pid === d.pid) { try { s.send('{"t":"kicked"}'); } catch (e) { } }
           }
           if (d.t === 'move') p.team = d.team === 1 ? 1 : 0;
@@ -278,7 +284,12 @@ export class Room {
         // once a game starts, players can't switch teams or rename themselves (new players can still join)
         await this.ctx.storage.put('locked', !!d.on);
         await this.pushRoster();
+      } else if (d.t === 'unban') {
+        const banned = (await this.ctx.storage.get('banned')) || {};
+        if (d.pid) delete banned[d.pid]; else for (const k of Object.keys(banned)) delete banned[k];
+        await this.ctx.storage.put('banned', banned); await this.pushRoster();
       } else if (d.t === 'clear') {
+        await this.ctx.storage.put('banned', {});
         await this.ctx.storage.put('players', {});
         for (const s of this.sockets('phone')) { try { s.send('{"t":"kicked"}'); } catch (e) { } }
         await this.pushRoster();
@@ -291,8 +302,13 @@ export class Room {
       if (d.t === 'join') {
         const name = clean(d.name), team = d.team === 1 ? 1 : 0;
         if (!name) return;
+        const banned = (await this.ctx.storage.get('banned')) || {};
+        if (banned[pid]) { ws.send('{"t":"kicked"}'); return; }
         const players = (await this.ctx.storage.get('players')) || {};
         const prev = players[pid];
+        // two "Grandma"s: the second is asked to add an initial
+        const same = Object.entries(players).find(([q, p]) => q !== pid && p.name.trim().toLowerCase() === name.trim().toLowerCase());
+        if (same) { ws.send(JSON.stringify({ t: 'dupName', name })); return; }
         const locked = !!(await this.ctx.storage.get('locked'));
         if (prev && locked) { ws.send(JSON.stringify({ t: 'you', you: { pid, name: prev.name, team: prev.team }, locked: true })); return; }
         players[pid] = { name, team, av: prev && prev.av !== undefined ? prev.av : freeAvatar(players, pid), joined: prev ? prev.joined : Date.now(), seen: Date.now() };
