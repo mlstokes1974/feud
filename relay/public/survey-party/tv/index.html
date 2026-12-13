@@ -5514,7 +5514,7 @@ function runRemoteTv(CH, store) {
             </div>
             <h4>Phone connection ${tip('Automatic uses the online server when it is set up, otherwise the Mac app over Wi-Fi, otherwise the keyboard.')}</h4>
             <div class="h-row" style="gap:6px;flex-wrap:wrap">${[['auto', 'Automatic'], ['online', 'Online'], ['mac', 'Mac app (Wi-Fi)'], ['off', 'Keyboard only']].map(([k, l]) => `<button class="btn small ${m === k ? 'gold' : 'ghost'}" data-act="phoneMode" data-m="${k}">${l}</button>`).join('')}</div>
-            <div class="h-field" style="margin-top:8px"><label>Online server address</label><input type="text" data-relay value="${esc(st.relay || '')}" placeholder="${esc((typeof DEFAULT_RELAY === 'string' && DEFAULT_RELAY) || 'feud-relay.yourname.workers.dev')}" autocomplete="off"></div>
+            <div class="h-field" style="margin-top:8px"><label>Online server address</label><input type="text" data-relay value="${esc(st.relay || '')}" placeholder="${esc((typeof DEFAULT_RELAY === 'string' && DEFAULT_RELAY) || 'survey-party.yourname.workers.dev')}" autocomplete="off"></div>
             <div class="h-actions" style="margin-top:10px">${btn('✎ Edit questions', 'editQ', { cls: 'small' })}</div>
           </div>
         </div>
@@ -6010,7 +6010,7 @@ function runRemoteTv(CH, store) {
       <div class="h-row" style="gap:8px;flex-wrap:wrap">${[['auto', 'Automatic'], ['online', 'Online'], ['mac', 'Mac app (Wi-Fi)'], ['off', 'Off (keyboard only)']].map(([k, l]) => `<button class="btn small ${m === k ? 'gold' : 'ghost'}" data-act="phoneMode" data-m="${k}">${l}</button>`).join('')}</div>
       <div class="h-note" style="margin-top:6px">Now using: <b style="color:#fff">${cur === 'online' ? 'Online — phones use their own data' : cur === 'mac' ? 'the Mac app over Wi-Fi' : 'keyboard only (Q / P)'}</b>${m === 'online' && !relayWs() ? ' — no online server address set' : ''}${m === 'mac' && !NET.on ? ' — open the game with the Family Feud app to use this' : ''}</div>
       <details style="margin-top:8px"><summary class="h-note" style="cursor:pointer">Online server address</summary>
-        <div class="h-row" style="margin-top:6px"><div class="h-field" style="flex:1"><input type="text" data-relay value="${esc(settings.relay || '')}" placeholder="${esc((typeof DEFAULT_RELAY === 'string' && DEFAULT_RELAY) || 'feud-relay.yourname.workers.dev')}" autocomplete="off"></div></div>
+        <div class="h-row" style="margin-top:6px"><div class="h-field" style="flex:1"><input type="text" data-relay value="${esc(settings.relay || '')}" placeholder="${esc((typeof DEFAULT_RELAY === 'string' && DEFAULT_RELAY) || 'survey-party.yourname.workers.dev')}" autocomplete="off"></div></div>
         <div class="h-note">Leave blank to use the built-in address${typeof DEFAULT_RELAY === 'string' && DEFAULT_RELAY ? ` (${esc(DEFAULT_RELAY)})` : ''}.</div></details>
     </div>`;
   }
