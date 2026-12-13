@@ -12,24 +12,12 @@
 
 const CODE_RE = /^[A-Z]{4}$/;
 const AV_COUNT = 24; // avatars per edition; players keep an index, unique across the room
-const SAMPLE_LINES = [
-  "Welcome, welcome, WELCOME to the Stokes Family Feud! Tonight it's Team Jingle versus Team Jolly. Grandpa Joe, I've seen you at the dessert table, so I know you came ready to compete!",
-  "We surveyed one hundred people... Name something you'd find in a Christmas stocking. Aunt Sue, you buzzed first. What've you got?",
-  "Ohhh, a big red X! Don't worry, Cousin Ty. That answer was braver than it was correct.",
-];
 const IDLE_MS = 24 * 60 * 60 * 1000; // rooms clean themselves up a day after the last activity
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors() });
-    // TEMPORARY: fixed voice samples for picking the game host's voice (fixed lines only; removed after the audition)
-    const vs = url.pathname.match(/^\/voice-sample\/(aura-1|aura-2-en)\/([a-z]+)\/([0-9])$/);
-    if (vs && env.AI) {
-      const line = SAMPLE_LINES[+vs[3]]; if (!line) return json({ ok: false }, 404);
-      const r = await env.AI.run('@cf/deepgram/' + vs[1], { text: line, speaker: vs[2], encoding: 'mp3' }, { returnRawResponse: true });
-      return new Response(r.body, { headers: { 'Content-Type': 'audio/mpeg', ...cors() } });
-    }
     if (url.pathname === '/' || url.pathname === '/health') {
       return json({ ok: true, app: 'feud-relay', version: 1 });
     }
