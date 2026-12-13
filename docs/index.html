@@ -62,6 +62,40 @@ input.code{font-family:'Anton',Impact,sans-serif;font-size:40px;letter-spacing:.
 .small{font-size:14px;color:#9fb0d9}
 .av{display:inline-grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:color-mix(in srgb,var(--avc) 75%,white);box-shadow:inset 0 -.12em 0 rgba(0,0,0,.18);font-size:20px;line-height:1;flex:none;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
 .av.sm{font-size:13px;margin-right:4px;vertical-align:middle}
+/* ---------- avatar motion: gentle idle loops, tap actions, burst ---------- */
+.av.idle0{animation:avBob 2.6s ease-in-out infinite}
+.av.idle1{animation:avTilt 3.1s ease-in-out infinite}
+.av.idle2{animation:avBreathe 2.2s ease-in-out infinite}
+.av.idle3{animation:avSway 3.6s ease-in-out infinite}
+.av.idle4{animation:avFloat 4s ease-in-out infinite}
+.av.idle5{animation:avWiggle 3.4s ease-in-out infinite}
+@keyframes avBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8%)}}
+@keyframes avTilt{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes avBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes avSway{0%,100%{transform:translateX(-4%) rotate(-3deg)}50%{transform:translateX(4%) rotate(3deg)}}
+@keyframes avFloat{0%,100%{transform:translateY(0) rotate(0)}33%{transform:translateY(-6%) rotate(4deg)}66%{transform:translateY(3%) rotate(-3deg)}}
+@keyframes avWiggle{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-10deg)}80%{transform:rotate(9deg)}85%{transform:rotate(-6deg)}90%{transform:rotate(4deg)}}
+.av.act-hop{animation:avHop .7s cubic-bezier(.3,.7,.4,1) both!important}
+.av.act-wobble{animation:avWobble .8s ease-out both!important}
+.av.act-spin{animation:avSpin .7s cubic-bezier(.4,0,.2,1) both!important}
+.av.act-shake{animation:avShake .6s linear both!important}
+.av.act-ring{animation:avRing .9s ease-out both!important;transform-origin:50% 0}
+.av.act-flip{animation:avFlip .7s ease-in-out both!important}
+.av.act-pulse{animation:avPulse .6s cubic-bezier(.2,1.6,.4,1) both!important}
+.av.act-jiggle{animation:avJiggle .7s ease-out both!important}
+@keyframes avHop{0%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.15,.85)}45%{transform:translateY(-55%) scale(.92,1.1)}75%{transform:translateY(0) scale(1.12,.88)}100%{transform:none}}
+@keyframes avWobble{0%{transform:rotate(0)}15%{transform:rotate(-22deg)}30%{transform:rotate(18deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}100%{transform:none}}
+@keyframes avSpin{from{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.2)}to{transform:rotate(360deg) scale(1)}}
+@keyframes avShake{0%,100%{transform:none}10%,50%,90%{transform:translateX(-12%) rotate(-4deg)}30%,70%{transform:translateX(12%) rotate(4deg)}}
+@keyframes avRing{0%{transform:rotate(0)}10%{transform:rotate(28deg)}25%{transform:rotate(-24deg)}40%{transform:rotate(18deg)}55%{transform:rotate(-12deg)}70%{transform:rotate(6deg)}100%{transform:none}}
+@keyframes avFlip{from{transform:perspective(400px) rotateY(0)}to{transform:perspective(400px) rotateY(360deg)}}
+@keyframes avPulse{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes avJiggle{0%,100%{transform:none}20%{transform:skewX(-14deg) scale(1.05)}40%{transform:skewX(11deg)}60%{transform:skewX(-7deg)}80%{transform:skewX(4deg)}}
+.av-burst{position:absolute;left:50%;top:var(--by,40%);pointer-events:none;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;line-height:1;z-index:5;animation:avBurst .85s cubic-bezier(.15,.8,.3,1) forwards}
+@keyframes avBurst{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--rot));opacity:0}}
+
+.mate,.vs-p,header .me{position:relative}
+.av.mine-av{cursor:pointer;touch-action:manipulation}
 header .me .av{font-size:15px;margin-right:6px}
 .room{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .mates{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;background:rgba(0,0,0,.25);border-radius:14px;padding:12px 8px}
@@ -160,7 +194,22 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const ch = s => Math.round(((n >> s) & 255) * f); return '#' + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, '0')).join(''); };
   const teamName = t => (view && view.teams && view.teams[t] && view.teams[t].name) || ['Team 1', 'Team 2'][t];
   const teamColor = t => { const c = view && view.teams && view.teams[t] && view.teams[t].color; return /^#[0-9a-f]{6}$/i.test(c || '') ? c : TC[t]; };
-  const avHtml = (i, cls = '') => { const l = view && view.avatars; if (!l || i === undefined || i === null || !l[i]) return ''; return `<span class="av ${cls}" style="--avc:${l[i][1]}">${l[i][0]}</span>`; };
+  const avHtml = (i, cls = '', idle = false) => { const l = view && view.avatars; if (!l || i === undefined || i === null || !l[i]) return ''; return `<span class="av ${cls} ${idle ? 'idle' + (i % 6) : ''}" data-av="${i}" style="--avc:${l[i][1]}${idle ? `;animation-delay:-${((i * 0.73) % 3).toFixed(2)}s` : ''}">${l[i][0]}</span>`; };
+  /* tapping your own avatar: it does its action, bursts, pops, and (before the show) does the same on the TV */
+  const AV_ACTIONS = ['hop', 'wobble', 'spin', 'shake', 'ring', 'flip', 'pulse', 'jiggle'];
+  const avAction = i => AV_ACTIONS[((i || 0) * 5 + 3) % AV_ACTIONS.length];
+  let pokeAt = 0;
+  function popSound(i) { try { unlockAudio(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), f0 = 520 + (i % 5) * 70; o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 2.6, t + .07); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .12); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .14); } catch (e) { } }
+  function pokeMe(el) {
+    const i = +el.dataset.av, cls = 'act-' + avAction(i);
+    AV_ACTIONS.forEach(x => el.classList.remove('act-' + x)); void el.offsetWidth; el.classList.add(cls);
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove(cls), 950);
+    const host = el.parentElement, size = el.getBoundingClientRect().width;
+    for (let k = 0; k < 7; k++) { const s = document.createElement('span'), ang = (k / 7) * Math.PI * 2 + Math.random() * .5, d = size * (1.2 + Math.random() * .8); s.className = 'av-burst'; s.textContent = el.textContent; s.style.cssText = `font-size:${(size * (.32 + Math.random() * .2)).toFixed(1)}px;--dx:${(Math.cos(ang) * d).toFixed(0)}px;--dy:${(Math.sin(ang) * d - size * .4).toFixed(0)}px;--rot:${Math.round(Math.random() * 120 - 60)}deg`; host.appendChild(s); setTimeout(() => s.remove(), 900); }
+    popSound(i); buzzMe(20);
+    if (Date.now() - pokeAt > 1200) { pokeAt = Date.now(); send({ t: 'act', a: 'poke' }); }
+  }
+  document.addEventListener('pointerdown', e => { const el = e.target.closest('.av.mine-av'); if (el) { e.preventDefault(); pokeMe(el); } });
   function paintHeader() {
     const t = me ? me.team : null, root = document.documentElement;
     const c = t === null ? '#1b2f78' : teamColor(t);
@@ -168,7 +217,7 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
     $('#hd').style.background = c;
     $('#hk').textContent = (view && view.title) || 'Family Feud';
     $('#ht').textContent = t === null ? (code ? 'Room ' + code : 'Join the game') : teamName(t);
-    $('#hm').innerHTML = me ? `${avHtml(me.av, 'sm')}${esc(me.name)}` : '';
+    const hm = me ? `${avHtml(me.av, 'sm mine-av')}${esc(me.name)}` : ''; if ($('#hm')._h !== hm) { $('#hm')._h = hm; $('#hm').innerHTML = hm; }
   }
   function rosterHtml(t) {
     const list = players.filter(p => p.team === t);
@@ -330,7 +379,8 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
     const mates = players.filter(p => p.team === me.team);
     m.innerHTML = `<div class="room">
       <div class="kick">You're on ${esc(teamName(me.team))}</div>
-      <div class="mates">${mates.map(p => `<div class="mate ${p.pid === pid ? 'me' : ''} ${p.online ? '' : 'off'}">${avHtml(p.av)}<span>${esc(p.name)}${p.pid === pid ? ' (you)' : ''}</span></div>`).join('')}</div>
+      <div class="mates">${mates.map(p => `<div class="mate ${p.pid === pid ? 'me' : ''} ${p.online ? '' : 'off'}">${avHtml(p.av, p.pid === pid ? 'mine-av' : '', true)}<span>${esc(p.name)}${p.pid === pid ? ' (you)' : ''}</span></div>`).join('')}</div>
+      <p class="small" style="margin:-2px 0 0">Tap your avatar to make it dance on the TV!</p>
       <div class="kick" style="margin-top:6px">Tap to pick your avatar</div>
       <div class="avgrid">${l.map((a, i) => { const who = taken[i], mine = who && who.pid === pid; return `<button class="avt ${mine ? 'mine' : who ? 'taken' : ''}" data-i="${i}" ${who && !mine ? 'disabled' : ''}><span class="av" style="--avc:${a[1]}">${a[0]}</span>${who && !mine ? `<small>${esc(who.name)}</small>` : ''}</button>`; }).join('')}</div>
       <button class="link" id="leave">Change name or team</button></div>`;
@@ -341,7 +391,7 @@ const DEFAULT_RELAY = 'feud-relay.cyjs88ntqf.workers.dev';
     });
     $('#leave').onclick = () => { if (confirm('Leave this team? You can join again right away.')) { send({ t: 'leave' }); me = null; render(true); } };
   }
-  const vsLine = (fo, sm) => `<div class="vsline ${sm ? 'sm' : ''}">${[0, 1].map(t => `<div class="vs-p">${avHtml(fo.upAv && fo.upAv[t])}<span>${esc(fo.upNames[t] || '?')}</span></div>`).join('<em>vs</em>')}</div>`;
+  const vsLine = (fo, sm) => `<div class="vsline ${sm ? 'sm' : ''}">${[0, 1].map(t => `<div class="vs-p">${avHtml(fo.upAv && fo.upAv[t], fo.up && fo.up[t] === pid ? 'mine-av' : '', true)}<span>${esc(fo.upNames[t] || '?')}</span></div>`).join('<em>vs</em>')}</div>`;
   function flash(msg) { const p = document.createElement('p'); p.className = 'err'; p.textContent = msg; $('#main').prepend(p); setTimeout(() => p.remove(), 2500); }
   function wireBuzz(k) {
     const bz = $('#bz'); if (!bz) return;
